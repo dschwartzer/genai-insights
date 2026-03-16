@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5+5 תובנות</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f0f0f;
+  --paper:#f5f0e8;
+  --paper2:#ede8dc;
+  --c-claw:#b45309;
+  --c-genai:#0f766e;
+  --rule:rgba(0,0,0,0.12);
+  --mono:'IBM Plex Mono',monospace;
+  --serif:'Noto Serif Hebrew',serif;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--serif);
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+}
+
+/* grain */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:100;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.6;
+}
+
+/* ─── HEADER ─── */
+header{
+  border-bottom:2px solid var(--ink);
+  padding:40px 0 28px;
+  text-align:center;
+  position:relative;
+}
+.kicker{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(0,0,0,.4);
+  margin-bottom:14px;display:block;
+}
+h1{
+  font-size:clamp(1.8rem,4vw,3rem);font-weight:900;
+  letter-spacing:-.04em;line-height:1;
+  margin-bottom:10px;
+}
+.sub{font-size:.88rem;color:rgba(0,0,0,.45);font-family:var(--mono);}
+
+/* ─── LAYOUT ─── */
+.page{max-width:860px;margin:0 auto;padding:0 24px 80px;}
+
+/* ─── TWO-COL GRID ─── */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  margin-top:48px;
+}
+@media(max-width:640px){.grid{grid-template-columns:1fr;}}
+
+/* ─── COLUMN HEADER ─── */
+.col-head{
+  padding:24px 28px 18px;
+  border-bottom:2px solid var(--ink);
+  position:sticky;top:0;
+  background:var(--paper);
+  z-index:10;
+}
+.col-head .group-label{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;
+  text-transform:uppercase;margin-bottom:6px;display:block;
+}
+.col-head h2{font-size:1.25rem;font-weight:900;letter-spacing:-.03em;}
+
+.col-claw{border-left:4px solid var(--c-claw);}
+.col-genai{border-left:4px solid var(--c-genai);border-right:1px solid var(--rule);}
+
+/* ─── INSIGHT CARD ─── */
+.insight{
+  padding:26px 28px;
+  border-bottom:1px solid var(--rule);
+  border-left:4px solid transparent;
+  transition:background .15s;
+  position:relative;
+  animation:fadeUp .5s both;
+}
+.insight:hover{background:var(--paper2);}
+
+.insight-claw{border-left-color:var(--c-claw);}
+.insight-genai{border-left-color:var(--c-genai);border-right:1px solid var(--rule);}
+
+.num{
+  font-family:var(--mono);font-size:.65rem;
+  color:rgba(0,0,0,.3);letter-spacing:.1em;
+  display:block;margin-bottom:8px;
+}
+.insight h3{
+  font-size:1rem;font-weight:700;
+  letter-spacing:-.02em;line-height:1.3;
+  margin-bottom:9px;
+}
+.insight p{
+  font-size:.82rem;line-height:1.7;
+  color:rgba(0,0,0,.6);
+}
+.insight p strong{
+  color:var(--ink);font-weight:700;
+}
+
+/* quote pull */
+.pull{
+  margin-top:10px;
+  padding:8px 12px;
+  border-right:3px solid var(--rule);
+  font-size:.78rem;font-style:italic;
+  color:rgba(0,0,0,.5);line-height:1.5;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.insight:nth-child(1){animation-delay:.05s}
+.insight:nth-child(2){animation-delay:.1s}
+.insight:nth-child(3){animation-delay:.15s}
+.insight:nth-child(4){animation-delay:.2s}
+.insight:nth-child(5){animation-delay:.25s}
+
+/* divider between columns on mobile */
+.col-claw-wrap,
+.col-genai-wrap{display:contents}
+
+/* footer */
+footer{
+  border-top:1px solid var(--rule);
+  padding:20px 0;
+  text-align:center;
+  font-family:var(--mono);
+  font-size:.62rem;
+  color:rgba(0,0,0,.3);
+  letter-spacing:.08em;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="page">
+    <span class="kicker">ינואר 2025 — מרץ 2026 · ניתוח קבוצות ווצאפ</span>
+    <h1>10 תובנות שלא תשכחו</h1>
+    <p class="sub">5 מ-Clawders · 5 מ-GenAI Israel</p>
+  </div>
+</header>
+
+<div class="page">
+<div class="grid">
+
+  <!-- ═══ CLAWDERS ═══ -->
+  <div>
+    <div class="col-head col-claw">
+      <span class="group-label" style="color:var(--c-claw)">🦞 Clawders</span>
+      <h2>כשאתה נותן לבוט את חייך</h2>
+    </div>
+
+    <div class="insight insight-claw">
+      <span class="num">01 / 05</span>
+      <h3>ה-tradeoff הבלתי נמנע: ככל שהבוט יעיל יותר, הוא מסוכן יותר</h3>
+      <p>מי שנעל את הבוט ב-Docker sandbox מלא גילה ש"יש לו עוזר אישי שלא יכול לעשות כלום." הקבוצה כולה ניסתה לפתור את הדילמה — ולא הצליחה.</p>
+      <div class="pull">"להתייחס אליו כמו פרילנס הודי ששכרתם ברשת."</div>
+    </div>
+
+    <div class="insight insight-claw">
+      <span class="num">02 / 05</span>
+      <h3>אנשים פורסים AI בפרודקשיין מהר מכפי שתחשבו</h3>
+      <p>תוך 6 שבועות מהקמת הקבוצה — מישהו הטמיע OpenClaw לקבוצת ועד השכונה של ההורים שלו. <strong>תוך כדי מתקפת טילים מאיראן</strong>. "זה עובד פצצה."</p>
+    </div>
+
+    <div class="insight insight-claw">
+      <span class="num">03 / 05</span>
+      <h3>הניסוי הכי יקר הוא "hi"</h3>
+      <p>מישהו פתח OpenClaw עם ברירות מחדל, שלח "hi" — וקיבל חשבון של <strong>$0.60</strong>. זה שינה את כל השיחה על עלויות ודחף את כולם לחפש MiniMax ו-NVIDIA NIM חינמי.</p>
+    </div>
+
+    <div class="insight insight-claw">
+      <span class="num">04 / 05</span>
+      <h3>הבדיקה הטובה ביותר לבוט — לתת לאנשים לפרוץ אותו בלייב</h3>
+      <p>AlexBot עמד בפני ~100 ניסיונות פריצה במקביל — prompt injection, רוסית, base64, ROT13. הסודות לא נגנבו. אבל תחת העומס הוא נפל. <strong>"1-0 HUMANS."</strong> עלות הניסוי: $30.</p>
+    </div>
+
+    <div class="insight insight-claw">
+      <span class="num">05 / 05</span>
+      <h3>OpenClaw היא הפלטפורמה — אבל הקהילה היא המוצר</h3>
+      <p>תוך שבועות נפתחו שני awesome-openclaw repos, שוחרר openclaw-waha-plugin, נכתב openclaw-shield, ופורסמה השוואת personal agents. <strong>הקוד מגיע מהמשתמשים.</strong></p>
+    </div>
+  </div>
+
+  <!-- ═══ GENAI ISRAEL ═══ -->
+  <div>
+    <div class="col-head col-genai">
+      <span class="group-label" style="color:var(--c-genai)">🇮🇱 GenAI Israel</span>
+      <h2>שנה של מהפכות בזמן אמת</h2>
+    </div>
+
+    <div class="insight insight-genai">
+      <span class="num">01 / 05</span>
+      <h3>DeepSeek R1 שינה את כללי המשחק — ולא רק טכנית</h3>
+      <p>ינואר 2025: מודל open-source סיני הגיע לרמת SOTA. הקבוצה תגובה מיידית. ההשפעה האמיתית: הוכחה ש<strong>compute אינו חסם בלעדי</strong>, ושחברות מחוץ ל"המועדון" יכולות לשחק.</p>
+      <div class="pull">"לקנות נבידיה, לא למכור."</div>
+    </div>
+
+    <div class="insight insight-genai">
+      <span class="num">02 / 05</span>
+      <h3>RAG לא מת — הוא פשוט השתנה</h3>
+      <p>כשהגיעו context windows של מיליון טוקן, כולם ניבאו את מותו. בפועל: needle-in-haystack נשאר בעיה ארכיטקטונית, עלות ומהירות עדיין חשובות. <strong>RAG ו-long context משלימים, לא מתחרים.</strong></p>
+    </div>
+
+    <div class="insight insight-genai">
+      <span class="num">03 / 05</span>
+      <h3>בינואר 2025 אמרו "agents — לא ב-2025". במרץ 2026 מריצים 4 בוטים אוטונומיים במקביל</h3>
+      <p>הפרק הראשון של LangTalks שותף פסימיות על agents. 14 חודשים אחר כך: "כמה בוטים אתם מריצים במקביל? האם זה בוט מנהל ועוד sub agents?" <strong>הגאות הגיעה מהר מכפי שחשבו.</strong></p>
+    </div>
+
+    <div class="insight insight-genai">
+      <span class="num">04 / 05</span>
+      <h3>יש חוקר אבטחה ב-Anthropic שמגיע מישראל — ועובד על safety מול cyber</h3>
+      <p>חבר בקבוצה (Alon Oring, @alono88) עובד ב-Anthropic על evaluations ו-mitigations. הצוות שלו הוזכר ב-system cards של כל שחרורי המודלים הגדולים האחרונים.</p>
+      <div class="pull">"קל לדעת שמודל פרץ. קשה לדעת אם הוא יכול לעזור להרכיב פצצה גרעינית."</div>
+    </div>
+
+    <div class="insight insight-genai">
+      <span class="num">05 / 05</span>
+      <h3>הקהילה עצמה היא הכלי הכי חשוב</h3>
+      <p>LangTalks, מוצרלה.ai, כנס MCP Now, דיווח חי מ-re:Invent, Nir Diamant עם 10K ⭐ ב-GitHub, MathyAI with Mike — ב-GenAI Israel <strong>יוצרי התוכן הם גם המשתמשים הכי מתקדמים.</strong> הידע נוצר מהר יותר מכל קורס.</p>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  // Claude · ינואר 2025 – מרץ 2026 · מבוסס על 23,000+ הודעות
+</footer>
+
+</body>
+</html>

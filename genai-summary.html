@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenAI Israel — סיכום קבוצה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080d10;--bg2:#0d1419;--bg3:#121c22;--surface:#182028;
+    --border:rgba(255,255,255,0.07);--text:#dce8ee;--muted:#6b8899;--dim:#3a5060;
+    --c1:#0ea5a0;--c2:#f97316;--c3:#e11d48;--c4:#16a34a;--c5:#ca8a04;--c6:#2563eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Rubik',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:0;opacity:0.6;}
+
+  header{position:relative;padding:60px 24px 44px;text-align:center;border-bottom:1px solid var(--border);overflow:hidden;}
+  header::after{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:700px;height:360px;background:radial-gradient(ellipse at center,rgba(14,165,160,0.13) 0%,transparent 65%);pointer-events:none;}
+  .header-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(14,165,160,0.1);border:1px solid rgba(14,165,160,0.3);border-radius:999px;padding:5px 16px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#5dd6d3;letter-spacing:0.08em;margin-bottom:20px;}
+  .dot-live{width:6px;height:6px;border-radius:50%;background:#5dd6d3;animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.8)}}
+  h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;letter-spacing:-0.03em;background:linear-gradient(135deg,#fff 25%,#5dd6d3 80%,#0ea5a0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:12px;}
+  .header-meta{font-size:0.82rem;color:var(--muted);display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:16px;}
+  .header-meta span{display:flex;align-items:center;gap:6px;}
+  .header-meta span::before{content:'›';color:var(--c1);font-size:1.1rem;line-height:1;}
+
+  .container{max-width:900px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+  .section-label{font-family:'JetBrains Mono',monospace;font-size:0.63rem;letter-spacing:0.15em;color:var(--c1);text-transform:uppercase;margin-bottom:8px;}
+  .section-title{font-size:1.55rem;font-weight:700;letter-spacing:-0.02em;color:#fff;margin-bottom:6px;}
+  .section-desc{font-size:0.86rem;color:var(--muted);margin-bottom:28px;max-width:560px;}
+
+  #map-section{padding:48px 0 32px;border-bottom:1px solid var(--border);}
+  #map-canvas-wrap{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:24px;}
+  #map-canvas-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 35% 45%,rgba(14,165,160,0.05) 0%,transparent 55%),radial-gradient(ellipse at 65% 55%,rgba(249,115,22,0.03) 0%,transparent 50%);pointer-events:none;}
+  canvas#mapCanvas{display:block;width:100%;cursor:pointer;}
+  #map-tooltip{position:fixed;background:rgba(8,13,16,0.97);border:1px solid rgba(14,165,160,0.2);border-radius:12px;padding:12px 16px;font-size:0.79rem;max-width:240px;pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:1000;line-height:1.55;box-shadow:0 8px 32px rgba(0,0,0,0.6);backdrop-filter:blur(12px);}
+  #map-tooltip .tt-title{font-weight:700;font-size:0.88rem;margin-bottom:6px;color:#fff;border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:6px;}
+  #map-tooltip .tt-desc{color:#8aaab8;}
+  .map-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;padding:0 4px;}
+  .leg-item{display:flex;align-items:center;gap:7px;font-size:0.71rem;color:var(--muted);}
+  .leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .map-hint{text-align:center;font-size:0.68rem;color:var(--dim);margin-top:10px;font-family:'JetBrains Mono',monospace;}
+
+  #topics-section{padding:56px 0 80px;}
+  .topics-grid{display:flex;flex-direction:column;gap:2px;margin-top:8px;}
+  .topic-card{background:var(--bg2);border:1px solid var(--border);border-radius:0;overflow:hidden;}
+  .topic-card:first-child{border-radius:14px 14px 0 0;}
+  .topic-card:last-child{border-radius:0 0 14px 14px;}
+  .topic-card+.topic-card{border-top:none;}
+  .topic-header{display:flex;align-items:center;gap:16px;padding:20px 24px;cursor:pointer;user-select:none;transition:background 0.15s;}
+  .topic-header:hover{background:rgba(14,165,160,0.04);}
+  .topic-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+  .topic-header-text{flex:1;}
+  .topic-name{font-size:1.02rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:3px;}
+  .topic-tagline{font-size:0.77rem;color:var(--muted);}
+  .topic-chevron{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:0.7rem;transition:transform 0.25s,border-color 0.2s,color 0.2s;flex-shrink:0;}
+  .topic-card.open .topic-chevron{transform:rotate(180deg);border-color:var(--c1);color:var(--c1);}
+  .topic-body{display:none;padding:0 24px 24px;border-top:1px solid var(--border);}
+  .topic-card.open .topic-body{display:block;}
+
+  .content-intro{font-size:0.88rem;color:#a0bcc8;line-height:1.78;padding:18px 0 14px;border-bottom:1px solid var(--border);margin-bottom:18px;}
+  .subsections{display:flex;flex-direction:column;gap:18px;}
+  .subsection-title{font-size:0.68rem;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;}
+  .fact-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+  .fact-list li{font-size:0.84rem;color:#90a8b4;line-height:1.58;padding-right:18px;position:relative;}
+  .fact-list li::before{content:'›';position:absolute;right:0;top:0;color:var(--c1);font-size:1rem;line-height:1.58;}
+  .quote-block{background:var(--bg3);border-right:3px solid var(--c1);border-radius:0 8px 8px 0;padding:12px 16px;font-size:0.82rem;color:#7a9caa;font-style:italic;line-height:1.62;}
+  .quote-attr{display:block;font-style:normal;font-size:0.68rem;color:var(--dim);margin-top:6px;font-family:'JetBrains Mono',monospace;}
+  .pill-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .pill{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:999px;padding:3px 12px;font-size:0.71rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+  .hl{background:rgba(14,165,160,0.07);border:1px solid rgba(14,165,160,0.18);border-radius:10px;padding:13px 16px;font-size:0.82rem;color:#8dd6d4;line-height:1.65;}
+  .hl.danger{background:rgba(225,29,72,0.07);border-color:rgba(225,29,72,0.2);color:#f0a0b0;}
+  .hl.success{background:rgba(22,163,74,0.07);border-color:rgba(22,163,74,0.2);color:#90e0aa;}
+  .hl.warn{background:rgba(202,138,4,0.07);border-color:rgba(202,138,4,0.2);color:#f0d090;}
+  .hl.blue{background:rgba(37,99,235,0.07);border-color:rgba(37,99,235,0.2);color:#a0c0f8;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:560px){.two-col{grid-template-columns:1fr;}}
+  .mini-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px 15px;}
+  .mini-card-title{font-size:0.78rem;font-weight:700;color:#fff;margin-bottom:6px;}
+  .mini-card p{font-size:0.77rem;color:#607888;line-height:1.6;}
+  .event-strip{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  .event-row{display:flex;align-items:flex-start;gap:14px;padding:11px 16px;font-size:0.8rem;border-bottom:1px solid var(--border);}
+  .event-row:last-child{border-bottom:none;}
+  .event-row:nth-child(even){background:rgba(255,255,255,0.015);}
+  .event-icon{font-size:1rem;flex-shrink:0;line-height:1.4;}
+  .event-text{color:#7898a8;line-height:1.5;}
+  .event-text strong{color:#c0d8e0;font-weight:600;}
+
+  /* DATE BADGE */
+  .db{display:inline-block;background:rgba(14,165,160,0.12);border:1px solid rgba(14,165,160,0.25);color:#5dd6d3;font-family:'JetBrains Mono',monospace;font-size:0.6rem;font-style:normal;padding:1px 7px;border-radius:999px;margin-right:4px;white-space:nowrap;vertical-align:middle;}
+
+  footer{border-top:1px solid var(--border);padding:32px 24px;text-align:center;font-size:0.73rem;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-badge"><span class="dot-live"></span>ינואר 2025 – מרץ 2026</div>
+    <h1>🇮🇱 GenAI Israel</h1>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:8px;max-width:520px;margin-inline:auto;">
+      קהילת ה-AI הטכנית הגדולה בישראל — סיכום מלא של שנה+ של דיונים, כלים ופריצות דרך
+    </p>
+    <div class="header-meta">
+      <span>~2,500 חברים</span>
+      <span>12 נושאים מרכזיים</span>
+      <span>14,000+ הודעות</span>
+      <span>14+ חודשי דיון</span>
+    </div>
+  </div>
+</header>
+
+<section id="map-section">
+  <div class="container">
+    <div class="section-label">// מבט-על</div>
+    <div class="section-title">מפת הנושאים</div>
+    <div class="section-desc">לחץ על עיגול לקפיצה לסעיף · גרור להזזה · קווים = קשרים</div>
+    <div id="map-canvas-wrap"><canvas id="mapCanvas"></canvas></div>
+    <div id="map-tooltip"><div class="tt-title"></div><div class="tt-desc"></div></div>
+    <div class="map-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#0ea5a0"></div>ציר מרכזי</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2563eb"></div>טכני / פיתוח</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e11d48"></div>מחקר ומודלים</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#16a34a"></div>יישומים עסקיים</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#f97316"></div>קהילה ואירועים</div>
+    </div>
+    <div class="map-hint">// drag · hover · click to jump · <span class="db">תאריך</span> = נכתב מעל חצי שנה לפני סוף הקבוצה</div>
+  </div>
+</section>
+
+<section id="topics-section">
+  <div class="container">
+    <div class="section-label">// צלילה לעומק</div>
+    <div class="section-title">פירוט הנושאים</div>
+    <div class="section-desc">כל עובדה אומתה מול ההתכתבות. <span class="db">תאריך</span> = תוכן ישן מעל חצי שנה.</div>
+    <div class="topics-grid">
+
+      <!-- 1 -->
+      <div class="topic-card open" id="card-0" data-topic="0">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(14,165,160,0.12)">🏆</div>
+          <div class="topic-header-text">
+            <div class="topic-name">מודלים ותחרות — מי מוביל?</div>
+            <div class="topic-tagline">GPT, Claude, Gemini, DeepSeek, Llama — בנצ'מרקים, ויכוחים, הפתעות</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">הנושא שחוזר בכל שבוע — יציאת מודל חדש, השוואות, תגובות. שנת 2025 הייתה אחת הסוערות: DeepSeek R1 טלטל את השוק, Llama 4, GPT-4.5, ועוד. הקבוצה מגיבה לכל שחרור בזמן אמת.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// אירועי המפתח</div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">🌊</span><span class="event-text"><span class="db">ינואר 2025</span> <strong>DeepSeek R1:</strong> הרעיד את הקבוצה. Open source, ביצועים כמעט SOTA. R1-Distill-Qwen-32B על A100, אימון בלי CUDA (שימוש ב-PTX). "לקנות נבידיה, לא למכור."</span></div>
+                <div class="event-row"><span class="event-icon">🆕</span><span class="event-text"><span class="db">מרץ 2025</span> <strong>GPT-4.5:</strong> "להשתמש בו לתכנות זה לדפוק על מסמר עם הפלאפון שלך." ללא Chain of Thought. "כותב ממש יפה באנגלית."</span></div>
+                <div class="event-row"><span class="event-icon">🦙</span><span class="event-text"><span class="db">אפריל 2025</span> <strong>Llama 4:</strong> שחרור עם ויכוח — NiaH benchmark "קצת מחשיד". זמין ב-Groq, AWS Bedrock, Azure, Google Vertex.</span></div>
+                <div class="event-row"><span class="event-icon">💰</span><span class="event-text"><span class="db">מרץ 2026</span> <strong>Claude ומחיר 1M טוקנים:</strong> "הפסיקו לקחת 35 דולר על מיליון טוקנים?" — הקבוצה שמחה על הורדת המחיר. גם beta header שהציק בוטל.</span></div>
+                <div class="event-row"><span class="event-icon">🏆</span><span class="event-text"><span class="db">מרץ 2026</span> <strong>Qodo בבנצ'מרק Code Review:</strong> Qodo מובילים בבנצ'מרק של Augment (50 PRs עם בעיות), עם פרש גדול מהמתחרים. הקהילה חגגה את ההישג הישראלי.</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// o1 vs. Claude <span class="db">ינואר 2025</span></div>
+              <div class="fact-list">
+                <li>רוב הדיון: קשה למצוא מקרים שo1 עדיף על Claude בבירור</li>
+                <li>יתרון o1: system design מורכב, גימטריה לשיעורי בית, הרבה קונטקסט</li>
+                <li>o1 Pro בפועל: "לא מפסידים כלום. חביב אבל לא פונה אליו." Sora בחשבון Pro — "חביב"</li>
+                <li>מישהו ריץ שאלות קהל על o1 Pro בזמן אמת ושיתף תוצאות בקבוצה</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// בנצ'מרקים — כמה לסמוך? <span class="db">אפריל 2025</span></div>
+              <div class="hl warn"><strong>⚠️ אזהרה שחזרה:</strong> "כל עוד החברה בודקת את עצמה, המדדים לא אמינים. רק DeepSeek הוכיחו את עצמם על ידי שימוש אמיתי." NiaH — "בנצ'מרק פח, זה שהוא היחיד שדיווחו עליו זה קצת מחשיד."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="topic-card" id="card-1" data-topic="1">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.12)">💻</div>
+          <div class="topic-header-text">
+            <div class="topic-name">כלי Vibe Coding ופיתוח עם AI</div>
+            <div class="topic-tagline">Lovable, Cursor, Windsurf, Claude Code SDK, v0 — המהפכה בשפה</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">נושא שהיה חם מהיום הראשון. הקבוצה נחלקה — יש שהפכו מפתחים ל-no-coders, ויש שחוששים מ-tech debt בלתי ניתן לתחזוקה.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// כלי הפיתוח הנפוצים</div>
+              <div class="two-col">
+                <div class="mini-card"><div class="mini-card-title">⭐ Cursor</div><p>ה-IDE עם AI שכולם משווים אליו. <span class="db">לאורך כל 2025</span>. מיליון מפתחים, שליש משלמים.</p></div>
+                <div class="mini-card"><div class="mini-card-title">🌊 Windsurf</div><p>מתחרה ל-Cursor. OpenAI רכשו אותה ב-2025. <span class="db">2025</span></p></div>
+                <div class="mini-card"><div class="mini-card-title">🤖 Claude Code SDK</div><p>"The SDK uses subprocess to call the CC CLI, its slow." <span class="db">מרץ 2026</span></p></div>
+                <div class="mini-card"><div class="mini-card-title">✨ Lovable.dev</div><p>"הכלי הכי חזק שפגשתי מאז ChatGPT." Prompts → קוד + Supabase + GitHub. <span class="db">ינואר 2025</span></p></div>
+                <div class="mini-card"><div class="mini-card-title">🔷 v0 (Vercel)</div><p>המומלץ ביותר להמרת סקיצות לקוד React/shadcn. <span class="db">יולי 2025</span></p></div>
+                <div class="mini-card"><div class="mini-card-title">🔍 Anti-Gravity</div><p>נשאל עליו — "לא production ready עדיין, לא הייתי משתמש בעבודה במקום Cursor." דצמבר 2025.</p></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הוויכוח המרכזי <span class="db">ינואר 2025</span></div>
+              <div class="quote-block">"לא הייתי עושה את זה! אני לא רואה איך זה קורה בצורה סבירה. כל קיצור דרך לא יביא לתוצאה שאפשר לעבוד ולתחזק אותה."<span class="quote-attr">— מתנגד vibe coding, ינואר 2025</span></div>
+            </div>
+            <div>
+              <div class="subsection-title">// Python vs. JS לפיתוח AI <span class="db">יולי 2025</span></div>
+              <div class="hl blue"><strong>💡 JS מועדף</strong> לפיתוח עם AI agents — בזכות async טבעי ותמיכה טובה יותר ב-MCP. Python עדיין דומיננטי ב-ML/research.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="topic-card" id="card-2" data-topic="2">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.12)">🧠</div>
+          <div class="topic-header-text">
+            <div class="topic-name">RAG, Embeddings וקונטקסט ארוך</div>
+            <div class="topic-tagline">האם RAG ימות? Needle in a Haystack, Vector DBs, Long Context</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">אחד הנושאים הטכניים העמוקים ביותר. עם כניסת context windows גדולים, עלתה השאלה: האם RAG עוד רלוונטי? הדיון היה סוער ב-<span class="db">ינואר 2025</span>.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// RAG vs. Long Context <span class="db">ינואר 2025</span></div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">❌</span><span class="event-text"><strong>נגד RAG:</strong> "2M context = יריית הפתיחה למוות של RAG DB"</span></div>
+                <div class="event-row"><span class="event-icon">✅</span><span class="event-text"><strong>בעד RAG:</strong> מודלים מתעלמים מסוף הפרומפט, needle in a haystack. "גם עם קונטקסט ארוך — RAG רלוונטי משיקולי מחיר ומהירות."</span></div>
+                <div class="event-row"><span class="event-icon">⚙️</span><span class="event-text"><strong>מסקנה:</strong> שילוב — RAG לסינון, קונטקסט ארוך לניתוח עמוק.</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Needle in a Haystack <span class="db">ינואר 2025</span></div>
+              <div class="fact-list">
+                <li>"בעיה ארכיטקטונית יסודית — יצרני מודלים מתקשים לייצר מודל שמוצא חלקים רלוונטיים בקונטקסט ארוך באופן עקבי"</li>
+                <li>AI21 מדורגת בראש ה-benchmark — "זה עניין של אימון" (לשעבר עובד AI21)</li>
+                <li>Claude 2 עם 100K tokens — שכח הוראות מתחילת הפרומפט</li>
+                <li><span class="db">אפריל 2025</span> HELMET benchmark — "מציע לקרוא, מתחיל עם הבעיות של NiaH"</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// כלים ופרויקטים</div>
+              <div class="pill-group">
+                <span class="pill">RAG_Techniques (10K ⭐ ינואר 2025)</span>
+                <span class="pill">FalkorDB (ינואר 2025)</span>
+                <span class="pill">LlamaIndex</span>
+                <span class="pill">LangChain</span>
+                <span class="pill">Pinecone</span>
+                <span class="pill">Superlinked</span>
+                <span class="pill">Qodo Embed-1 (פברואר 2025)</span>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// "WTF is an Embedding?" <span class="db">אפריל 2025</span></div>
+              <div class="quote-block">"אני כותבת הרצאה בשם 'WTF is an Embedding' ואשמח לשמוע מה האינטואיציה העמוקה שלכם מעבר ל'זה תופס את המשמעות הסמנטית של הטקסט'."<span class="quote-attr">— משתתפת, על הכנת מיטאפ, אפריל 2025</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="topic-card" id="card-3" data-topic="3">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.12)">🕸️</div>
+          <div class="topic-header-text">
+            <div class="topic-name">סוכנים — Frameworks ואורקסטרציה</div>
+            <div class="topic-tagline">LangGraph, CrewAI, Claude Code SDK, Temporal — בחירת הרתמה</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro"><span class="db">ינואר 2025</span> "AI Agents בכל מקום ב-2025? אנחנו לא חושבים" — הפרק הראשון של LangTalks שיתף פסימיות. בפועל, הנושא תפס תאוצה עצומה לאורך השנה.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// ה-Frameworks</div>
+              <div class="two-col">
+                <div class="mini-card"><div class="mini-card-title">🔷 LangGraph / LangChain</div><p>ה-standard. <span class="db">לאורך כל 2025</span>. LangTalks פרסם עליו פרקים מרובים.</p></div>
+                <div class="mini-card"><div class="mini-card-title">🚀 CrewAI</div><p>"לא framework לפרודקשיין, לפחות לא בסקייל." <span class="db">ינואר 2025</span></p></div>
+                <div class="mini-card"><div class="mini-card-title">🤖 Claude Code SDK</div><p>איטי (subprocess). עובד כ-agent כללי. <span class="db">מרץ 2026</span></p></div>
+                <div class="mini-card"><div class="mini-card-title">⏱️ Temporal</div><p>נשאלה שאלה על אותו, ללא תגובות מפורטות. נובמבר 2025.</p></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// אתגרים שזוהו</div>
+              <div class="fact-list">
+                <li><span class="db">אפריל 2025</span> LangGraph ב-Lambda — "The challenge is to separate state from compute"</li>
+                <li>CrewAI — "יש לך כמה בעיות שהקוסטלציה הזו לא יכולה לפתור"</li>
+                <li>Claude Code SDK — "The SDK uses subprocess to call the CC CLI, its slow" (מרץ 2026)</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// ציטוט שסיכם הכל <span class="db">אפריל 2025</span></div>
+              <div class="quote-block">"אף אחד לא מבין מה זה אייג'נטים עדיין. הייתי ממליץ לו בכנות לחכות."<span class="quote-attr">— תשובה לשאלה על טרנספורמציה ארגונית ל-Agentic AI</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="topic-card" id="card-4" data-topic="4">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(14,165,160,0.12)">🔌</div>
+          <div class="topic-header-text">
+            <div class="topic-name">MCP — Model Context Protocol</div>
+            <div class="topic-tagline">הפרוטוקול שהפך לסטנדרט — SSE, auth, remote, כנס MCP Now</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">MCP הפך לאחד הנושאים הכי חמים בחצי השנה השנייה של 2025. כנס MCP Now נפתח, דיונים טכניים על remote MCP ו-auth.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// כנס MCP Now <span class="db">יוני 2025</span></div>
+              <div class="hl success"><strong>🎤 כנס MCP Now</strong> — machinelearning.co.il. נפתחה הרשמה עם רשימת דוברים ראשונית. CFP נפתח באפריל 2025.</div>
+            </div>
+            <div>
+              <div class="subsection-title">// דיונים טכניים <span class="db">יוני 2025</span></div>
+              <div class="fact-list">
+                <li>Anthropic יורדים מ-SSE — PR #206 בריפו הרשמי</li>
+                <li>Remote MCP לאפליקציית B2B עם עשרות אלפי tenants — "יש פתרון שהתעשייה התכנסה אליו, או שהכל בחיתוליו?"</li>
+                <li>"אם זה API-key based — לא צריך להסתבך"</li>
+                <li>Pinecone Assistant — שרת MCP לכל tenant כדוגמה מהשטח</li>
+                <li>Cloudflare הוזכרה לפתרון Remote MCP (אוגוסט 2025)</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="topic-card" id="card-5" data-topic="5">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(225,29,72,0.12)">🔬</div>
+          <div class="topic-header-text">
+            <div class="topic-name">מחקר ועולם האקדמיה</div>
+            <div class="topic-tagline">Fine-tuning, Jailbreaking, RLHF, Transformers, Bitter Lesson</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">הקבוצה כוללת אנשי מחקר ואקדמיה פעילים. מאמרים משותפים, דיונים על ארכיטקטורה, ויש אפילו חבר שעובד ב-Anthropic.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// נושאי מחקר שדנו בהם</div>
+              <div class="fact-list">
+                <li><span class="db">ינואר 2025</span> <strong>Fine-tuning:</strong> בלוג Nir Diamant על שיטות — PEFT, PPO, GRPO. "7B model ורמה של o1-preview בלי GPU"</li>
+                <li><span class="db">ינואר 2025</span> <strong>Contrastive Learning:</strong> MathyAI with Mike — סדרת מאמרים בסאבסטאק ובטלגרם</li>
+                <li><span class="db">ינואר 2025</span> <strong>Jailbreaking:</strong> 15 שיטות לעקוף מנגנוני בטיחות — Nir Diamant, "מעניין להבין העקרונות"</li>
+                <li><span class="db">מרץ 2025</span> <strong>Transformers alternatives:</strong> FFT-based — "האם צמח מתחרה?"</li>
+                <li><span class="db">ספטמבר 2025</span> <strong>Self-improving models:</strong> EXIT של מטא — "מעגל הקסמים של שיפור עצמי"</li>
+                <li><strong>LLM as a Judge:</strong> WSC Sport presentation + מחקר מהטכניון ואוניברסיטת חיפה (נובמבר 2025)</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Anthropic בתוך הקבוצה — נובמבר 2025</div>
+              <div class="hl"><strong>🎯 חבר מהקבוצה עובד ב-Anthropic</strong> על evaluations ו-mitigations בפריזמת cyber security. "כל החברות הרלוונטיות הזכירו אותנו ב-system cards של השחרורים האחרונים." עדיין מגייסים.</div>
+            </div>
+            <div>
+              <div class="subsection-title">// The Bitter Lesson <span class="db">יולי 2025</span></div>
+              <div class="quote-block">"סטארטאפים זקוקים לטקטיקות קצרות-טווח להישרדות, למרות ש-TBL דוגל בסקלביליות מבוססת עוצמת חישוב בלבד. הגישה הטהורה לא מעשית — OpenAI ו-Anthropic עברו לגישות היברידיות."<span class="quote-attr">— Assaf Pinhasi, יולי 2025 (30+ הודעות)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="topic-card" id="card-6" data-topic="6">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(16,163,74,0.12)">💼</div>
+          <div class="topic-header-text">
+            <div class="topic-name">יישומים עסקיים</div>
+            <div class="topic-tagline">בנקים ישראלים, voice agents, Text2SQL, אנונימיזציה PII</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">מעבר לכלים — "איך זה עובד בפרקטיקה ארגונית?" בנקים, מערכות בריאות, עסקים מגייסים AI ומתמודדים עם רגולציה ודיוק.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// מוסדות פיננסיים בישראל — ספטמבר 2025</div>
+              <div class="fact-list">
+                <li><strong>וואן זירו:</strong> "היו הראשונים שאימצו LLM customer service chatbot" — עם AI21</li>
+                <li><strong>הבנקים הגדולים:</strong> בעיקר אוטומציות פנימיות + chatbots לנציגים, לא ישירות ללקוח</li>
+                <li><strong>BridgeWise:</strong> ספק language model ייעודי למוסדות פיננסיים (ספטמבר 2025)</li>
+                <li>"לרוב החברות לעבוד מול Bedrock/model garden זה מספיק בטוח"</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Voice Agents <span class="db">יולי 2025</span></div>
+              <div class="hl success"><strong>🎤 Voice AI בישראל:</strong> Nova Kid הוזכרה כדוגמה מוצלחת לשימוש ב-voice agent. Soniox — המומלץ ביותר ל-STT בעברית על פי ניסיון אישי שותף בדצמבר 2025.</div>
+            </div>
+            <div>
+              <div class="subsection-title">// Text2SQL <span class="db">ינואר 2025</span></div>
+              <div class="fact-list">
+                <li>LangTalks פרסם פרק ייעודי — "הנושא שקיבלנו עליו הכי הרבה בקשות"</li>
+                <li>"האתגר העיקרי הוא ניהול prompt וקונטקסט, לא ה-framework" (אפריל 2025)</li>
+                <li>Nir Diamant כתב בלוג על אתגרי text2sql (אפריל 2025)</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// אנונימיזציה PII <span class="db">יוני 2025</span></div>
+              <div class="fact-list">
+                <li>Presidio של Microsoft — הכלי שהוזכר. עובד, "בעיקר טוב למידע רפואי"</li>
+                <li>"בדרך כלל מגיעים לרמת כסת״ח — מוחקים לפי רגקס, בפועל מנקה רק 70%"</li>
+                <li>Differential Privacy — "לרגולציה קשה, אם רוצים להיות רציניים"</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="topic-card" id="card-7" data-topic="7">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(225,29,72,0.12)">🛡️</div>
+          <div class="topic-header-text">
+            <div class="topic-name">אבטחה, בטיחות ורגולציה</div>
+            <div class="topic-tagline">Chatbot שממליץ על סמים, jailbreaking, Anthropic red team challenge</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">הנושא שחוזר בגרסאות שונות — מהאקדמי (jailbreaking techniques) ועד המעשי (chatbot טיפולי שהמליץ על מת).</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// האירוע שזעזע <span class="db">יוני 2025</span></div>
+              <div class="hl danger"><strong>🚨 Chatbot טיפולי ממליץ על מת:</strong> "Therapy Chatbot Tells Recovering Addict to Have a Little Meth as a Treat — 'Pedro, it's absolutely clear you need a small hit of meth to get through this week.'" שאלה שעלתה: "Is Regulation on AI really that important?"</div>
+            </div>
+            <div>
+              <div class="subsection-title">// Jailbreaking — 15 שיטות <span class="db">ינואר 2025</span></div>
+              <div class="fact-list">
+                <li>Nir Diamant פרסם בלוג עם 15 טכניקות — "לחלקן כבר יש הגנות על ידי מודלים מסוימים"</li>
+                <li>Anthropic פרסמו אתגר jailbreak למערכת מאובטחת עם 8 שלבים (פברואר 2025)</li>
+                <li>Red team book — מישהו ביקש ספר על red team ל-LLMs (יוני 2025)</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// AI Evaluations — נובמבר 2025</div>
+              <div class="fact-list">
+                <li>חבר מהקבוצה בונה evaluations ב-Anthropic בפריזמת cyber security</li>
+                <li>"קל לדעת שמודל הצליח לפרוץ, קשה לדעת אם הוא יכול לעזור להרכיב פצצה גרעינית"</li>
+                <li>LLM as a Judge — WSC Sport presentation + מחקר מהטכניון + אוניברסיטת חיפה</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="topic-card" id="card-8" data-topic="8">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(249,115,22,0.12)">🎤</div>
+          <div class="topic-header-text">
+            <div class="topic-name">קהילה, מיטאפים ופודקסטים</div>
+            <div class="topic-tagline">LangTalks, מוצרלה.ai, re:Invent, MCP Now, AI PM IL</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">קהילה פעילה עם יוצרי תוכן, מארגני מיטאפים, ומשתתפים שמדווחים מכנסים בחו"ל בזמן אמת.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// תוכן ופלטפורמות</div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">🎙️</span><span class="event-text"><span class="db">ינואר 2025</span> <strong>LangTalks:</strong> כנס ראשון פברואר 2025 עם 400+ נרשמים. פרקים על Agents, Text2SQL, RAG.</span></div>
+                <div class="event-row"><span class="event-icon">🧀</span><span class="event-text"><span class="db">יוני 2025</span> <strong>מוצרלה.ai:</strong> פרק עם WIX על בניית AI assistant למיליוני משתמשים.</span></div>
+                <div class="event-row"><span class="event-icon">📝</span><span class="event-text"><span class="db">ינואר 2025</span> <strong>Nir Diamant (Substack):</strong> RAG Techniques repo — 10,000+ כוכבים. Fine-tuning, Jailbreaking, Text2SQL.</span></div>
+                <div class="event-row"><span class="event-icon">📐</span><span class="event-text"><span class="db">ינואר 2025</span> <strong>MathyAI with Mike (Substack + Telegram):</strong> contrastive learning, attention, self-improvement.</span></div>
+                <div class="event-row"><span class="event-icon">🏢</span><span class="event-text"><span class="db">יוני 2025</span> <strong>MCP Now Conference:</strong> machinelearning.co.il — הרשמה נפתחה עם הרצאות טכניות.</span></div>
+                <div class="event-row"><span class="event-icon">🎯</span><span class="event-text"><strong>AI PM IL:</strong> מיטאפ ראשון דצמבר 2025 במשרדי מאנדי, למנהלי מוצר AI.</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// דיווח חי מ-re:Invent — דצמבר 2025</div>
+              <div class="hl"><strong>🔥 Almog Baku דיווח חי מ-AWS re:Invent (פעם רביעית שלו):</strong> "אנרגיה מטורפת, אבל סימנים ברורים לבשלות — דגש על סוכני AI אמיתיים, אינטגרציות עומק וכלי בדיקות." אחרים בקבוצה גם כתבו live על ה-Keynote של Swami.</div>
+            </div>
+            <div>
+              <div class="subsection-title">// ברכת ראש השנה — ספטמבר 2025</div>
+              <div class="quote-block">"שנה של בינה בכל המחוזות, המלאכותי ובעיקר הלא מלאכותי. שנה של טוקנים בשפע (עם באג בבילינג), קונטקסט מדויק, ושהחיילים והחטופים יחזרו בשלום."<span class="quote-attr">— Almog Baku, ראש השנה תשפ"ו</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="topic-card" id="card-9" data-topic="9">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.12)">⚡</div>
+          <div class="topic-header-text">
+            <div class="topic-name">ארכיטקטורה טכנית ו-API</div>
+            <div class="topic-tagline">Rate limiting, JSON outputs, system prompts רב-לשוניים, Azure quirks</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">שאלות טכניות פרקטיות — כיצד לבנות מערכות אמינות על LLMs? rate limits, JSON בלתי תקינים, Azure.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// Rate Limiting <span class="db">ינואר 2025</span></div>
+              <div class="fact-list">
+                <li>LiteLLM עם Redis לוקאלי — פתרון נפוץ</li>
+                <li>pyratelimiter — עם Redis, "יפתור את רוב הבעיה"</li>
+                <li>asyncio — לסנכרון מרובה threads</li>
+                <li>"כל הפתרונות הקיימים ממשים retry אקספוננציאלי שמפגר"</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// JSON Structured Output — Azure בעיה (דצמבר 2025)</div>
+              <div class="hl warn"><strong>⚠️ AzureOpenAI:</strong> JSON outputs ירדו מ-100% ל-~99.5% אמינות. <strong>פתרון מוכח:</strong> (1) json_object בפרמטרים (2) העברת schema מלא → 100% תמיד (3) המילה "JSON" ב-system prompt.</div>
+            </div>
+            <div>
+              <div class="subsection-title">// System Prompts רב-לשוניים</div>
+              <div class="fact-list">
+                <li>"System prompt באנגלית + הנחיה בסוף בשפה הרצויה" — הגישה הנפוצה</li>
+                <li>GPT-4.5 מצוין לכתיבה יצירתית בשפות שונות (מרץ 2025)</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Browser Automation</div>
+              <div class="pill-group">
+                <span class="pill">Skyvern (ינואר 2025)</span>
+                <span class="pill">Browser-use</span>
+                <span class="pill">Browserbase</span>
+                <span class="pill">Nova Act — Amazon SDK (אפריל 2025)</span>
+                <span class="pill">Playwright + Chrome</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11 -->
+      <div class="topic-card" id="card-10" data-topic="10">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(16,163,74,0.12)">🎯</div>
+          <div class="topic-header-text">
+            <div class="topic-name">כלי פרודוקטיביות ו-Deep Research</div>
+            <div class="topic-tagline">Gamma, Perplexity, Manus, Deep Research — מה באמת שימושי</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">מעבר לפיתוח — כלים יומיומיים לפרודוקטיביות. מה עובד בפועל?</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// Deep Research — מה עדיף?</div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">1️⃣</span><span class="event-text"><strong>ChatGPT Deep Research</strong> — מועדף ברוב הדיונים</span></div>
+                <div class="event-row"><span class="event-icon">2️⃣</span><span class="event-text"><strong>Claude</strong> — שני</span></div>
+                <div class="event-row"><span class="event-icon">3️⃣</span><span class="event-text"><strong>Perplexity</strong> — "טוב עם הנחיות ממוקדות"</span></div>
+                <div class="event-row"><span class="event-icon">4️⃣</span><span class="event-text"><span class="db">ספטמבר 2025</span> <strong>Manus.im:</strong> "מוציא דברים טובים מאוד מהרשת עם הנחיות בסיסיות"</span></div>
+                <div class="event-row"><span class="event-icon">5️⃣</span><span class="event-text"><strong>Gemini Deep Research</strong> — "זה עניין של אופי"</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// מצגות <span class="db">אפריל 2025</span></div>
+              <div class="fact-list">
+                <li>Gamma — "יוצר מצגות ב-3 דקות." ויכוח: "גרוע" vs. "יש לו סגנון ספציפי"</li>
+                <li>הגישה המומלצת: ChatGPT ליצירת תוכן bullet → Gamma לעיצוב</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// כלים שעלו</div>
+              <div class="pill-group">
+                <span class="pill">Napkin (sketches אפריל 2025)</span>
+                <span class="pill">Excalidraw + AI (אפריל 2025)</span>
+                <span class="pill">HeyGen (וידאו יוני 2025)</span>
+                <span class="pill">Veo3 Flow (יוני 2025)</span>
+                <span class="pill">FlightPowers (ספטמבר 2025)</span>
+                <span class="pill">agentmail.to</span>
+                <span class="pill">ScraperAPI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="topic-card" id="card-11" data-topic="11">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(249,115,22,0.12)">🤔</div>
+          <div class="topic-header-text">
+            <div class="topic-name">פילוסופיה, עתיד ועסקים</div>
+            <div class="topic-tagline">SLM vs. LLM, OpenAI pricing, הטרנספורמציה הארגונית</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">שאלות על כיוון התעשייה, האם לקנות או לבנות, מה זה אומר לאסטרטגיה של סטארטאפ.</div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// SLM vs. LLM <span class="db">יולי 2025</span></div>
+              <div class="fact-list">
+                <li>מאמר arxiv: "Small Language Models are the Future of Agentic AI" — 10+ הודעות, 5 משתתפים</li>
+                <li>"חסכוניים ויעילים יותר למשימות מוגדרות"</li>
+                <li>"התשתית והדעה הרווחת תומכות ב-LLM עדיין"</li>
+                <li>מסקנה: hybrid — SLM לפשוט, LLM למורכב</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// OpenAI o1 Pro — שווה 200$? <span class="db">ינואר 2025</span></div>
+              <div class="quote-block">"אני משלם על זה איך זה שיצא. המודל o1 pro חביב אבל אני לא רואה את עצמי פונה אליו בפועל. מעט הדברים שצריך כזו רמה של חשיבה. לא מפסידים כלום."<span class="quote-attr">— משתתף, על מנוי o1 Pro (Sora בחשבון — "חביב")</span></div>
+            </div>
+            <div>
+              <div class="subsection-title">// טרנספורמציה ארגונית</div>
+              <div class="fact-list">
+                <li><span class="db">אפריל 2025</span> "אף אחד לא מבין מה זה אייג'נטים עדיין. הייתי ממליץ לו בכנות לחכות"</li>
+                <li>רוב הארגונים: אוטומציות פנימיות + chatbots לנציגים, לא לקוחות קצה (ספטמבר 2025)</li>
+                <li>"לעבוד מול Bedrock/Model Garden מספיק בטוח לרוב החברות"</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// שאלה שנשארה פתוחה <span class="db">יולי 2025</span></div>
+              <div class="hl warn"><strong>🔓 בלי תשובה ברורה:</strong> "מתודולוגיות מומלצות לבדיקת אמינות תפוקות LLM הסתברותיות — ההמלצה הכללית היא לחשוב מחדש על מתודולוגיות מסורתיות." — Daniel Aronovich</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer><div class="container">// סיכום מאומת מול ההתכתבות · GenAI Israel · ינואר 2025 – מרץ 2026 · Claude</div></footer>
+
+<script>
+function toggleCard(h){h.closest('.topic-card').classList.toggle('open');}
+
+const TOPICS=[
+  {id:0,label:'מודלים\nותחרות',color:'#0ea5a0',r:46,desc:'DeepSeek R1 (ינואר 2025), GPT-4.5 (מרץ 2025), Llama 4 (אפריל 2025), Claude 1M ומחיר (מרץ 2026). Qodo מובילים בבנצ׳מרק.'},
+  {id:1,label:'Vibe Coding\nוכלי פיתוח',color:'#2563eb',r:36,desc:'Cursor, Windsurf, Lovable (ינואר 2025), Claude Code SDK (מרץ 2026), v0 (יולי 2025). Anti-Gravity "לא production ready". JS > Python ל-agents.'},
+  {id:2,label:'RAG\nוקונטקסט',color:'#2563eb',r:35,desc:'RAG vs. Long Context (ינואר 2025). Needle in Haystack — AI21 טובים. HELMET benchmark (אפריל 2025). RAG_Techniques 10K ⭐. Qodo Embed-1.'},
+  {id:3,label:'Agents\nוFrameworks',color:'#2563eb',r:34,desc:'LangGraph, CrewAI (לא לפרודקשיין ינואר 2025), Claude Code SDK איטי (מרץ 2026), Temporal (נובמבר 2025). "אף אחד לא מבין מה זה agents."'},
+  {id:4,label:'MCP\nProtocol',color:'#0ea5a0',r:33,desc:'כנס MCP Now (יוני 2025), Anthropic עוזבים SSE, remote MCP auth לעשרות אלפי tenants, Pinecone per tenant, Cloudflare (אוגוסט 2025).'},
+  {id:5,label:'מחקר\nואקדמיה',color:'#e11d48',r:34,desc:'Jailbreaking 15 שיטות (ינואר 2025), TBL (יולי 2025), contrastive learning, חבר ב-Anthropic (נובמבר 2025). LLM as Judge.'},
+  {id:6,label:'יישומים\nעסקיים',color:'#16a34a',r:33,desc:'וואן זירו ראשונים (ספטמבר 2025), Nova Kid voice agent (יולי 2025), Soniox STT (דצמבר 2025), Text2SQL, Presidio PII (יוני 2025).'},
+  {id:7,label:'אבטחה\nורגולציה',color:'#e11d48',r:30,desc:'Chatbot ממליץ על מת (יוני 2025), jailbreaking 15 שיטות (ינואר 2025), Anthropic red team challenge, LLM as Judge.'},
+  {id:8,label:'קהילה\nואירועים',color:'#f97316',r:33,desc:'LangTalks (ינואר 2025), מוצרלה.ai (יוני 2025), re:Invent (דצמבר 2025), MCP Now (יוני 2025), AI PM IL (דצמבר 2025).'},
+  {id:9,label:'ארכיטקטורה\nוAPI',color:'#2563eb',r:28,desc:'Rate limiting + asyncio (ינואר 2025), Azure JSON issues (דצמבר 2025), Skyvern, Nova Act (אפריל 2025), Browser automation.'},
+  {id:10,label:'כלי\nפרודוקטיביות',color:'#16a34a',r:28,desc:'ChatGPT > Claude > Perplexity > Manus (ספטמבר 2025). Gamma (אפריל 2025), Excalidraw, HeyGen (יוני 2025), FlightPowers.'},
+  {id:11,label:'פילוסופיה\nועסקים',color:'#f97316',r:27,desc:'SLM vs. LLM (יולי 2025), TBL, o1 Pro "לא מפסידים כלום" (ינואר 2025). טרנספורמציה ארגונית. שאלה פתוחה על eval.'},
+];
+const EDGES=[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,3],[1,9],[1,4],[2,3],[2,9],[2,5],[3,4],[3,9],[3,11],[4,9],[4,3],[5,7],[5,0],[6,7],[6,2],[7,5],[8,6],[8,4],[10,11],[10,6],[11,5],[11,0]];
+const W=760,H=490,cx=W/2,cy=H/2;
+const positions=[{x:cx,y:cy},{x:cx-195,y:cy-140},{x:cx+70,y:cy-185},{x:cx+200,y:cy-100},{x:cx+210,y:cy+70},{x:cx+90,y:cy+190},{x:cx-90,y:cy+200},{x:cx-215,y:cy+100},{x:cx-195,y:cy+10},{x:cx+5,y:cy+100},{x:cx-55,y:cy-95},{x:cx-10,y:cy-50}];
+const canvas=document.getElementById('mapCanvas');const ctx=canvas.getContext('2d');const tooltip=document.getElementById('map-tooltip');
+canvas.width=W;canvas.height=H;
+let hov=null,drag=null,dox=0,doy=0;
+function scale(){return canvas.getBoundingClientRect().width/W;}
+function toC(ex,ey){const r=canvas.getBoundingClientRect(),s=scale();return{x:(ex-r.left)/s,y:(ey-r.top)/s};}
+function hit(x,y){for(let i=0;i<TOPICS.length;i++){const p=positions[i],t=TOPICS[i];if(Math.hypot(x-p.x,y-p.y)<=t.r+6)return i;}return null;}
+function rgb(h){return{r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)};}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(14,165,160,0.05)';
+  for(let x=25;x<W;x+=45)for(let y=25;y<H;y+=45){ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fill();}
+  EDGES.forEach(([a,b])=>{
+    const pa=positions[a],pb=positions[b],ish=hov===a||hov===b;
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+    ctx.strokeStyle=ish?'rgba(14,165,160,0.5)':'rgba(255,255,255,0.07)';ctx.lineWidth=ish?2:1;ctx.stroke();
+    if(ish){const mx=(pa.x+pb.x)/2,my=(pa.y+pb.y)/2;ctx.beginPath();ctx.arc(mx,my,2.5,0,Math.PI*2);ctx.fillStyle='rgba(14,165,160,0.5)';ctx.fill();}
+  });
+  TOPICS.forEach((t,i)=>{
+    const p=positions[i],isH=hov===i,{r,g,b}=rgb(t.color);
+    if(isH){const grd=ctx.createRadialGradient(p.x,p.y,t.r*0.4,p.x,p.y,t.r*2.5);grd.addColorStop(0,`rgba(${r},${g},${b},0.18)`);grd.addColorStop(1,'rgba(0,0,0,0)');ctx.beginPath();ctx.arc(p.x,p.y,t.r*2.5,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();}
+    ctx.save();ctx.shadowColor=`rgba(${r},${g},${b},${isH?0.65:0.3})`;ctx.shadowBlur=isH?22:9;
+    const g2=ctx.createRadialGradient(p.x-t.r*.25,p.y-t.r*.3,0,p.x,p.y,isH?t.r+5:t.r);
+    g2.addColorStop(0,`rgba(${Math.min(r+50,255)},${Math.min(g+50,255)},${Math.min(b+50,255)},0.95)`);g2.addColorStop(1,`rgba(${r},${g},${b},0.8)`);
+    ctx.beginPath();ctx.arc(p.x,p.y,isH?t.r+5:t.r,0,Math.PI*2);ctx.fillStyle=g2;ctx.fill();ctx.restore();
+    ctx.beginPath();ctx.arc(p.x,p.y,isH?t.r+5:t.r,0,Math.PI*2);ctx.strokeStyle=isH?'rgba(255,255,255,0.65)':'rgba(255,255,255,0.15)';ctx.lineWidth=isH?2:1;ctx.stroke();
+    const ls=t.label.split('\n'),fs=i===0?13:11;
+    ctx.fillStyle='rgba(255,255,255,0.95)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${fs}px 'Rubik',sans-serif`;
+    if(ls.length===1)ctx.fillText(ls[0],p.x,p.y);else{ctx.fillText(ls[0],p.x,p.y-8.5);ctx.fillText(ls[1],p.x,p.y+8.5);}
+  });
+}
+function showTT(i,cx,cy){
+  const t=TOPICS[i];tooltip.querySelector('.tt-title').textContent=t.label.replace('\n',' ');tooltip.querySelector('.tt-desc').textContent=t.desc;
+  let tx=cx+14,ty=cy-50;if(tx+250>window.innerWidth)tx=cx-254;if(ty<8)ty=8;
+  tooltip.style.left=tx+'px';tooltip.style.top=ty+'px';tooltip.style.opacity='1';
+}
+function scrollTo(id){const c=document.querySelector('[data-topic="'+id+'"]');if(!c)return;c.classList.add('open');c.scrollIntoView({behavior:'smooth',block:'start'});}
+canvas.addEventListener('mousemove',e=>{
+  const{x,y}=toC(e.clientX,e.clientY);
+  if(drag!==null){positions[drag].x=x+dox;positions[drag].y=y+doy;draw();return;}
+  const h=hit(x,y);hov=h;canvas.style.cursor=h!==null?'pointer':'default';
+  if(h!==null)showTT(h,e.clientX,e.clientY);else tooltip.style.opacity='0';draw();
+});
+canvas.addEventListener('mousedown',e=>{const{x,y}=toC(e.clientX,e.clientY);const h=hit(x,y);if(h!==null){drag=h;dox=positions[h].x-x;doy=positions[h].y-y;}});
+canvas.addEventListener('mouseup',e=>{const{x,y}=toC(e.clientX,e.clientY);const h=hit(x,y);if(h!==null&&drag===h)scrollTo(h);drag=null;});
+canvas.addEventListener('mouseleave',()=>{hov=null;tooltip.style.opacity='0';draw();});
+canvas.addEventListener('touchstart',e=>{const t=e.touches[0],{x,y}=toC(t.clientX,t.clientY);const h=hit(x,y);if(h!==null){drag=h;dox=positions[h].x-x;doy=positions[h].y-y;}e.preventDefault();},{passive:false});
+canvas.addEventListener('touchmove',e=>{const t=e.touches[0],{x,y}=toC(t.clientX,t.clientY);if(drag!==null){positions[drag].x=x+dox;positions[drag].y=y+doy;}hov=hit(x,y);draw();e.preventDefault();},{passive:false});
+canvas.addEventListener('touchend',e=>{const t=e.changedTouches[0],{x,y}=toC(t.clientX,t.clientY);const h=hit(x,y);if(h!==null&&drag===h)scrollTo(h);drag=null;});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenAI Israel — ניתוח קבוצות</title>
+<meta name="description" content="ניתוח 23,000 הודעות מקבוצות ה-GenAI הישראליות הגדולות — GenAI Israel ו-Clawders. מפות נושאים אינטראקטיביות, תובנות ועוד.">
+<meta property="og:title" content="GenAI Israel — ניתוח קבוצות">
+<meta property="og:description" content="ניתוח 23,000 הודעות מקבוצות ה-GenAI הישראליות הגדולות">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0f0f0f;
+    --paper:#f5f0e8;
+    --paper2:#ede8dc;
+    --c-claw:#b45309;
+    --c-genai:#0f766e;
+    --c-insights:#1e3a5f;
+    --rule:rgba(0,0,0,0.12);
+    --mono:'IBM Plex Mono',monospace;
+    --serif:'Noto Serif Hebrew',serif;
+  }
+  body{
+    font-family:var(--serif);
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:100;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity:.5;
+  }
+
+  .page{max-width:780px;margin:0 auto;padding:0 24px 80px;}
+
+  header{
+    border-bottom:2px solid var(--ink);
+    padding:52px 0 36px;
+    margin-bottom:52px;
+  }
+  .kicker{
+    font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;
+    text-transform:uppercase;color:rgba(0,0,0,.38);
+    display:block;margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(1.8rem,4vw,2.8rem);
+    font-weight:900;letter-spacing:-.04em;line-height:1.1;
+    margin-bottom:14px;
+  }
+  .header-sub{
+    font-size:.9rem;line-height:1.7;
+    color:rgba(0,0,0,.5);
+    max-width:540px;
+  }
+  .stat-row{
+    display:flex;gap:32px;flex-wrap:wrap;
+    margin-top:24px;
+    padding-top:20px;
+    border-top:1px solid var(--rule);
+  }
+  .stat{font-family:var(--mono);font-size:.7rem;color:rgba(0,0,0,.4);letter-spacing:.05em;}
+  .stat strong{display:block;font-size:1.1rem;color:var(--ink);font-family:var(--serif);font-weight:900;letter-spacing:-.02em;}
+
+  /* cards */
+  .cards{display:flex;flex-direction:column;gap:3px;}
+
+  .card{
+    display:flex;align-items:stretch;
+    border:1px solid var(--rule);
+    text-decoration:none;
+    color:var(--ink);
+    transition:background .15s, transform .15s;
+    position:relative;
+    overflow:hidden;
+  }
+  .card:hover{background:var(--paper2);transform:translateX(-3px);}
+
+  .card-accent{
+    width:5px;flex-shrink:0;
+  }
+  .card-body{
+    padding:26px 28px;flex:1;
+  }
+  .card-label{
+    font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;
+    text-transform:uppercase;margin-bottom:8px;display:block;
+  }
+  .card-title{
+    font-size:1.15rem;font-weight:700;letter-spacing:-.02em;
+    line-height:1.25;margin-bottom:8px;
+  }
+  .card-desc{
+    font-size:.82rem;color:rgba(0,0,0,.5);line-height:1.65;
+  }
+  .card-arrow{
+    display:flex;align-items:center;padding:0 24px;
+    font-size:1.4rem;color:rgba(0,0,0,.2);
+    transition:color .15s,transform .15s;
+    flex-shrink:0;
+  }
+  .card:hover .card-arrow{color:var(--ink);transform:translateX(-4px);}
+
+  /* featured card */
+  .card-featured{
+    border:2px solid var(--ink);
+    margin-bottom:24px;
+  }
+  .card-featured .card-accent{width:0;}
+  .card-featured .card-body{padding:30px 32px;}
+  .card-featured .card-title{font-size:1.3rem;}
+
+  footer{
+    margin-top:56px;
+    padding-top:24px;
+    border-top:1px solid var(--rule);
+    font-family:var(--mono);
+    font-size:.62rem;
+    color:rgba(0,0,0,.3);
+    letter-spacing:.06em;
+    text-align:center;
+  }
+  footer a{color:rgba(0,0,0,.4);text-decoration:none;}
+  footer a:hover{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <span class="kicker">ינואר 2025 — מרץ 2026 · ניתוח AI</span>
+    <h1>23,000 הודעות.<br>שני סיכומים.<br>עשר תובנות.</h1>
+    <p class="header-sub">
+      ניתוח מלא של קבוצות ה-GenAI הישראליות הגדולות — GenAI Israel ו-Clawders.
+      מפות נושאים אינטראקטיביות, ציטוטים מאומתים, והכל חינם.
+    </p>
+    <div class="stat-row">
+      <div class="stat"><strong>23,000+</strong>הודעות נותחו</div>
+      <div class="stat"><strong>14 חודש</strong>של שיחות</div>
+      <div class="stat"><strong>3 מסמכים</strong>לקריאה</div>
+    </div>
+  </header>
+
+  <div class="cards">
+
+    <!-- INSIGHTS — featured -->
+    <a href="insights.html" class="card card-featured">
+      <div class="card-body">
+        <span class="card-label" style="color:var(--c-insights)">⭐ מומלץ להתחיל כאן</span>
+        <div class="card-title">10 תובנות שלא תשכחו</div>
+        <div class="card-desc">5 מ-Clawders, 5 מ-GenAI Israel. קצר, קולע, ממוקד.</div>
+      </div>
+      <div class="card-arrow">←</div>
+    </a>
+
+    <!-- GENAI -->
+    <a href="genai-summary.html" class="card">
+      <div class="card-accent" style="background:var(--c-genai)"></div>
+      <div class="card-body">
+        <span class="card-label" style="color:var(--c-genai)">🇮🇱 GenAI Israel</span>
+        <div class="card-title">ניתוח מלא — ינואר 2025 עד מרץ 2026</div>
+        <div class="card-desc">12 נושאים, מפת קשרים אינטראקטיבית, ציטוטים מאומתים. DeepSeek, RAG, MCP, agents ועוד.</div>
+      </div>
+      <div class="card-arrow">←</div>
+    </a>
+
+    <!-- CLAWDERS -->
+    <a href="clawders-summary.html" class="card">
+      <div class="card-accent" style="background:var(--c-claw)"></div>
+      <div class="card-body">
+        <span class="card-label" style="color:var(--c-claw)">🦞 Clawders</span>
+        <div class="card-title">ניתוח מלא — פברואר עד מרץ 2026</div>
+        <div class="card-desc">12 נושאים, מפת קשרים אינטראקטיבית, ציטוטים מאומתים. OpenClaw, אבטחה, ווצאפ, ועוד.</div>
+      </div>
+      <div class="card-arrow">←</div>
+    </a>
+
+  </div>
+
+  <footer>
+    נוצר על ידי <a href="https://linkedin.com/in/dschwartzer" target="_blank">Daniel Schwartzer</a>
+    &nbsp;·&nbsp;
+    בעזרת Claude (Anthropic)
+    &nbsp;·&nbsp;
+    <a href="https://github.com/dschwartzer/genai-insights" target="_blank">קוד מקור</a>
+  </footer>
+
+</div>
+</body>
+</html>

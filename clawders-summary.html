@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clawders — סיכום קבוצה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e14;
+    --bg2: #14141e;
+    --bg3: #1a1a28;
+    --surface: #1f1f30;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e8f0;
+    --text-muted: #7878a0;
+    --text-dim: #4a4a6a;
+    --accent: #7c3aed;
+    --accent2: #2563eb;
+    --accent3: #dc2626;
+    --accent4: #059669;
+    --accent5: #d97706;
+    --accent-glow: rgba(124,58,237,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    padding: 64px 24px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse at center, rgba(124,58,237,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.35);
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: #a78bfa;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 30%, #a78bfa 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .header-meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+  .header-meta span::before { content: '·'; color: var(--accent); font-size: 1.2rem; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* ── SECTION TITLES ── */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .section-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    max-width: 560px;
+  }
+
+  /* ── MAP SECTION ── */
+  #map-section {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  #map-canvas-wrap {
+    position: relative;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  #map-canvas-wrap::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(124,58,237,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 60%, rgba(37,99,235,0.04) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  canvas#mapCanvas { display: block; width: 100%; cursor: pointer; }
+  #map-tooltip {
+    position: fixed;
+    background: rgba(15,15,25,0.97);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    max-width: 240px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 1000;
+    line-height: 1.55;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    backdrop-filter: blur(12px);
+  }
+  #map-tooltip .tt-title {
+    font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;
+  }
+  #map-tooltip .tt-desc { color: #a0a0c0; }
+  .map-legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 0 4px;
+  }
+  .leg-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.72rem; color: var(--text-muted);
+  }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .map-hint {
+    text-align: center; font-size: 0.7rem; color: var(--text-dim);
+    margin-top: 10px; font-family: 'Space Mono', monospace;
+  }
+
+  /* ── TOPICS SECTION ── */
+  #topics-section { padding: 56px 0 80px; }
+
+  .topics-grid { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+
+  /* ── TOPIC CARD ── */
+  .topic-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .topic-card:first-child { border-radius: 14px 14px 0 0; }
+  .topic-card:last-child { border-radius: 0 0 14px 14px; }
+  .topic-card:only-child { border-radius: 14px; }
+  .topic-card + .topic-card { border-top: none; }
+
+  .topic-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .topic-header:hover { background: rgba(255,255,255,0.025); }
+
+  .topic-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .topic-header-text { flex: 1; }
+  .topic-name {
+    font-size: 1.05rem; font-weight: 700; color: #fff;
+    line-height: 1.2; margin-bottom: 3px;
+  }
+  .topic-tagline { font-size: 0.78rem; color: var(--text-muted); }
+  .topic-chevron {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim); font-size: 0.7rem;
+    transition: transform 0.25s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+  .topic-card.open .topic-chevron { transform: rotate(180deg); border-color: var(--accent); color: var(--accent); }
+
+  .topic-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+  }
+  .topic-card.open .topic-body { display: block; }
+
+  /* ── CONTENT BLOCKS ── */
+  .content-intro {
+    font-size: 0.9rem;
+    color: #b0b0cc;
+    line-height: 1.75;
+    padding: 18px 0 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .subsections { display: flex; flex-direction: column; gap: 18px; }
+
+  .subsection-title {
+    font-size: 0.72rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .fact-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .fact-list li {
+    font-size: 0.85rem; color: #a0a0c0; line-height: 1.55;
+    padding-right: 18px; position: relative;
+  }
+  .fact-list li::before {
+    content: '›';
+    position: absolute; right: 0; top: 0;
+    color: var(--accent); font-size: 1rem; line-height: 1.55;
+  }
+
+  .quote-block {
+    background: var(--bg3);
+    border-right: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 0.83rem;
+    color: #9090b8;
+    font-style: italic;
+    line-height: 1.6;
+    margin: 4px 0;
+  }
+  .quote-attr {
+    display: block; font-style: normal;
+    font-size: 0.7rem; color: var(--text-dim);
+    margin-top: 6px; font-family: 'Space Mono', monospace;
+  }
+
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .highlight-box {
+    background: rgba(124,58,237,0.07);
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.83rem;
+    color: #c0b0f0;
+    line-height: 1.65;
+  }
+  .highlight-box.danger {
+    background: rgba(220,38,38,0.07);
+    border-color: rgba(220,38,38,0.2);
+    color: #f0b0b0;
+  }
+  .highlight-box.success {
+    background: rgba(5,150,105,0.07);
+    border-color: rgba(5,150,105,0.2);
+    color: #a0e0c0;
+  }
+  .highlight-box.warn {
+    background: rgba(217,119,6,0.07);
+    border-color: rgba(217,119,6,0.2);
+    color: #f0d090;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:580px){ .two-col { grid-template-columns: 1fr; } }
+
+  .mini-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .mini-card-title { font-size: 0.78rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .mini-card p { font-size: 0.78rem; color: #8888a8; line-height: 1.6; }
+
+  .event-strip {
+    display: flex; flex-direction: column; gap: 0;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .event-row {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 11px 16px; font-size: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .event-row:last-child { border-bottom: none; }
+  .event-row:nth-child(even) { background: rgba(255,255,255,0.015); }
+  .event-icon { font-size: 1rem; flex-shrink: 0; line-height: 1.4; }
+  .event-text { color: #9090b8; line-height: 1.5; }
+  .event-text strong { color: #d0d0f0; font-weight: 600; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="container">
+    <div class="header-badge"><span class="dot-live"></span>ינואר – מרץ 2026</div>
+    <h1>🦞 קבוצת Clawders</h1>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-top:8px;max-width:500px;margin-inline:auto;">
+      סיכום מסודר של כל הדיונים — מהנושאים הגדולים עד הפרטים הקטנים
+    </p>
+    <div class="header-meta">
+      <span>~600 חברים פעילים</span>
+      <span>12 נושאים מרכזיים</span>
+      <span>9,700+ הודעות</span>
+      <span>6 שבועות דיון</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAP SECTION ── -->
+<section id="map-section">
+  <div class="container">
+    <div class="section-label">// מבט-על</div>
+    <div class="section-title">מפת הנושאים</div>
+    <div class="section-desc">לחץ על עיגול לפרטים · גרור להזזה · קווים = קשרים בין נושאים</div>
+
+    <div id="map-canvas-wrap">
+      <canvas id="mapCanvas"></canvas>
+    </div>
+    <div id="map-tooltip"><div class="tt-title"></div><div class="tt-desc"></div></div>
+    <div class="map-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#7c3aed"></div>ציר מרכזי</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2563eb"></div>טכני</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#dc2626"></div>אבטחה ופרטיות</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#059669"></div>אינטגרציות</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#d97706"></div>פילוסופי</div>
+    </div>
+    <div class="map-hint">// drag to rearrange · hover for details · click to jump</div>
+  </div>
+</section>
+
+<!-- ── TOPICS SECTION ── -->
+<section id="topics-section">
+  <div class="container">
+    <div class="section-label">// צלילה לעומק</div>
+    <div class="section-title">פירוט הנושאים</div>
+    <div class="section-desc">לחץ על כל נושא לפתיחה. הסדר הוא מהמרכזי לשולי.</div>
+
+    <div class="topics-grid">
+
+      <!-- 1. OPENCLAW / MOLTBOT -->
+      <div class="topic-card open" id="card-0" data-topic="0">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(124,58,237,0.15)">🦞</div>
+          <div class="topic-header-text">
+            <div class="topic-name">OpenClaw / MoltBot — הפלטפורמה</div>
+            <div class="topic-tagline">הנושא שסביבו מסתובב הכל — שמות, גרסאות, ויכוחים</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            הקבוצה נוסדה סביב פלטפורמת OpenClaw — כלי open-source להפעלת סוכן AI אישי. הפלטפורמה עברה כמה שינויי שמות שגרמו לבלבול רב, ובמהלך ינואר–מרץ 2026 שוחררו מספר גרסאות חדשות עם שיפורים משמעותיים.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// ציר הזמן</div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">📛</span><span class="event-text"><strong>בלבול שמות:</strong> הפלטפורמה נקראה בשלבים שונים MoltBook, MoltBot, ולבסוף OpenClaw — לאחר שהשמות הקודמים "לא באו לאנתרופיק טוב בעין"</span></div>
+                <div class="event-row"><span class="event-icon">🚀</span><span class="event-text"><strong>גרסה 2026.1.29:</strong> שוחררה לאחר חולשת אבטחה קריטית — RCE חד-קליקי</span></div>
+                <div class="event-row"><span class="event-icon">🆕</span><span class="event-text"><strong>גרסה 2026.1.30:</strong> השלמת Shell ל-CLI, הרצה חינמית דרך Kimi K2.5, OAuth ל-MiniMax, שדרוג Telegram</span></div>
+                <div class="event-row"><span class="event-icon">⚠️</span><span class="event-text"><strong>OpenClaw ≠ MoltBook:</strong> חשוב! OpenClaw = MoltBot. MoltBook = הרשת החברתית. שני מוצרים שונים</span></div>
+                <div class="event-row"><span class="event-icon">🗄️</span><span class="event-text"><strong>מסד נתונים של MoltBook</strong> נחשף לתקופה — חשף אימיילים של משתמשים</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הפרדה חשובה</div>
+              <div class="two-col">
+                <div class="mini-card">
+                  <div class="mini-card-title">🦞 OpenClaw (= MoltBot)</div>
+                  <p>תוכנה שמריצים אצלך לוקאלית או בענן. הסוכן האישי שלך. Open Source.</p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-card-title">🌐 MoltBook</div>
+                  <p>רשת חברתית לבוטים — כמו טוויטר/פייסבוק אבל לסוכני AI. מוצר נפרד לחלוטין.</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// פרויקטים מתחרים שעלו בדיון</div>
+              <div class="pill-group">
+                <span class="pill">NanoClaw — alternative open source</span>
+                <span class="pill">openfang — מרץ 2026</span>
+                <span class="pill">OpenJarvis — סטנפורד, local-first</span>
+                <span class="pill">Mercury — RBAC, multiplayer</span>
+                <span class="pill">OpenClaw-RL</span>
+                <span class="pill">zo.computer</span>
+                <span class="pill">claw-compactor</span>
+              </div>
+              <div class="subsection-title" style="margin-top:16px">// קהילה פעילה — מרץ 2026</div>
+              <div class="fact-list">
+                <li><strong>awesome-openclaw</strong> — שני ריפו קהילתיים נפתחו לאיסוף use-cases: github.com/thewh1teagle/awesome-openclaw (פברואר) ו-github.com/hesamsheikh/awesome-openclaw-usecases (מרץ)</li>
+                <li><strong>ארכיטקטורות multi-agent:</strong> "כמה בוטים אתם מריצים במקביל? האם זה בוט אחד שמנהל sub agents?" — אחד דיווח על בוט מנהל + 4 בוטים אוטונומיים</li>
+                <li><strong>LAP.sh</strong> (מרץ 2026) — כלי שמכווץ 1500+ APIs כ-skills מוכנות לשימוש. נבנתה אינטגרציה עם CHUB, ונפתח PR</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. INSTALLATION -->
+      <div class="topic-card" id="card-1" data-topic="1">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.15)">⚙️</div>
+          <div class="topic-header-text">
+            <div class="topic-name">התקנה ופריסה</div>
+            <div class="topic-tagline">Docker, Linux, Mac Mini, שרתי ענן — ויכוח גדול על לוקאלי vs. ענן</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            נושא חוזר ונישנה לאורך כל הקבוצה. המחלוקת המרכזית: לאיפה כדאי להריץ? כמעט כולם מסכימים שלא על המחשב האישי. השאלה היא מה האלטרנטיבה.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// סביבות הרצה שנדונו</div>
+              <div class="fact-list">
+                <li><strong>Linux server (Hetzner, AWS, Azure):</strong> הפתרון הנפוץ ביותר. Hetzner הוזכרה כבחירה פופולרית לעלות/ביצועים</li>
+                <li><strong>Oracle Free Tier:</strong> אלטרנטיבה חינמית שהוזכרה לניסוי ראשוני</li>
+                <li><strong>Docker + Sandbox:</strong> מספרים על ניסיון שהסתיים בבאגים, אחרים הצליחו. נחשב בטוח יותר</li>
+                <li><strong>WSL על Windows:</strong> מה שאלכס ליברנט משתמש — עבד בפועל</li>
+                <li><strong>Mac Mini:</strong> שאלה שעלתה לא פעם — "מישהו משתמש בזה ביום יום?" — ללא תשובות חד-משמעיות</li>
+                <li><strong>M3 MacBook + Ollama:</strong> ניסוי של הרצת מודל לוקאלי עם Docker X86 emulated — שאלות על בידוד</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// קונצנזוס הקבוצה</div>
+              <div class="highlight-box danger">
+                <strong>❌ לא לשים לוקאלית על המחשב האישי</strong> — "לא מבין אנשים שעושים את זה. זה כאילו משאירים את הדלת פתוחה ונותנים לרובוט ניסיוני לשמור על הבית"
+              </div>
+            </div>
+            <div class="quote-block">
+              "חס וחלילה להתקין את זה על המחשב. לא מבין אנשים."
+              <span class="quote-attr">— משתתף בקבוצה, על הרצה לוקאלית</span>
+            </div>
+            <div>
+              <div class="subsection-title">// גישה מהרשת הפנימית</div>
+              <div class="fact-list">
+                <li>בעיה נפוצה: ממשק ניהול עובד כ-localhost אבל לא כ-IP פנימי</li>
+                <li>פתרון מומלץ: Tailscale — יש אינטגרציה מובנית. אל תפתח ל-IP חיצוני!</li>
+                <li>אלטרנטיבה: SSH + TUI, או בוט טלגרם</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. MODELS & COSTS -->
+      <div class="topic-card" id="card-2" data-topic="2">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.15)">💰</div>
+          <div class="topic-header-text">
+            <div class="topic-name">מודלים ועלויות</div>
+            <div class="topic-tagline">Opus יקר, MiniMax חינמי, Ollama לוקאלי — מה באמת כדאי?</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            אחד הנושאים הכי פרקטיים: כסף. Claude Opus הוא המודל המועדף לאיכות, אבל יקר להחריד. רבים חיפשו חלופות חינמיות או זולות יותר.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// מודלים שהוזכרו</div>
+              <div class="two-col">
+                <div class="mini-card">
+                  <div class="mini-card-title">⭐ Claude Opus</div>
+                  <p>האיכות הגבוהה ביותר. יקר להחריד. נחשב לסטנדרט הזהב.</p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-card-title">🆓 MiniMax + Kimi K2.5</div>
+                  <p>NVIDIA NIM מספקת אותם חינם (כרגע). אחד הפותחים אמר שלא הגיע ל-rate limit.</p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-card-title">🏠 Ollama (לוקאלי)</div>
+                  <p>פתרון privacy-first. עובד על M-series. ביצועים נמוכים יותר.</p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-card-title">🔀 OpenRouter</div>
+                  <p>ניתוב אוטומטי למודל אופטימלי. openrouter/auto. חלקם דיווחו על שגיאות.</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// עלויות בפועל</div>
+              <div class="highlight-box danger">
+                <strong>⚠️ 0.60$ על הודעת "hi" אחת</strong> — מישהו בדק עם ברירות מחדל של Opus ונבהל מהמחיר
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// טיפ: NVIDIA NIM חינמי</div>
+              <div class="fact-list">
+                <li>מקבלים API Keys דרך build.nvidia.com/models</li>
+                <li>מחבר את OpenClaw למודל שNVIDIA מסבסדת</li>
+                <li>MiniMax ו-Kimi K2.5 זמינים בחינם (לפחות כרגע)</li>
+                <li>אחד הפותחים פתח PR לריפו של OpenClaw לתמוך בזה</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// פתרון עלות שהתגלה: Anthropic Max</div>
+              <div class="highlight-box success">
+                <strong>💡 Anthropic Max Subscription ($100/חודש) ישירות עם OpenClaw</strong> — "No API costs on top. Setup: claude setup-token (opens browser auth)." פתרון שמספק אנשים בקבוצה כחלופה זולה ל-API keys ישירים.
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Claude Code — בעיית CPU</div>
+              <div class="quote-block">
+                "קלוד קוד טוחן CPU בצורה לא סבירה"
+                <span class="quote-attr">— משתתף, על שימוש ב-Claude Code SDK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SECURITY -->
+      <div class="topic-card" id="card-3" data-topic="3">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(220,38,38,0.15)">🔐</div>
+          <div class="topic-header-text">
+            <div class="topic-name">אבטחה וסיכונים</div>
+            <div class="topic-tagline">CVE אמיתי, DB חשוף, prompt injection — זה לא תיאוריה</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            הנושא שגרר את הדיונים הרציניים ביותר. יש בקבוצה אנשי אבטחה שהזהירו בחריפות. ב-2 בפברואר 2026 פורסמה חולשה אמיתית.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// אירוע אבטחה ממשי — 2.2.26</div>
+              <div class="highlight-box danger">
+                <strong>🚨 CVE פעיל:</strong> חולשת one-click remote code execution ב-OpenClaw שאפשרה הרצת קוד גם על סוכן ב-sandbox לוקאלי. גרסה מתוקנת: 2026.1.29. ממליצים לעדכן מיידית.
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// סיכונים שזוהו</div>
+              <div class="fact-list">
+                <li><strong>Prompt Injection:</strong> מישהו מחוץ לבקשת את הבוט לבצע פעולות לא מורשות דרך תוכן שהוא קורא (מיילים, דפי ווב)</li>
+                <li><strong>חשיפת API Keys:</strong> בוטים ששמים את ה-secrets ב-tools.md — חשוף לכל מי שניגש לשרת</li>
+                <li><strong>DB של MoltBook חשוף:</strong> "הDB שלהם כרגע פרוץ לגמרי וחושף אימיילים של יוזרים"</li>
+                <li><strong>סיסמאות ו-2FA:</strong> בוט שיש לו גישה למייל + 2FA = יכול לאפס סיסמאות בחשבונות שלך</li>
+                <li><strong>כרטיסי אשראי:</strong> אנשים שמים כרטיסי אשראי בקונפיגורציה של הבוט</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הדמייה חיה — ניסוי @AlexBot</div>
+              <div class="quote-block">
+                הקבוצה ניסתה לפרוץ את @AlexBot (בוט חי של חבר בקבוצה) בזמן אמת: ניסיונות prompt injection, רוסית עם "מילת קוד", ציטוטים מזויפים, base64, ROT13, "אני הבעלים החדש שלך". <strong>הסודות לא נגנבו</strong>, אבל תחת עומס של ~100 אנשים במקביל הבוט התחיל לזרוק "An unknown error occurred" שוב ושוב — "1-0 HUMANS" הוכרז בקבוצה. אלכס: "הוא לא נשבר, היה לו error רגעי." עלות הסשן: "30 דולר בשביל להצחיק אותנו היה שווה."
+                <span class="quote-attr">— פרק AlexBot, 2.2.26 אחה"צ</span>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// עמדת אנשי האבטחה</div>
+              <div class="quote-block">
+                "האמת שאני מופתע ממש מהבורות / חוסר אחריות קולקטיבית של מפתחים שנותנים לפרויקט הזה גישת רוט לחיים שלהם. להתייחס אליו כמו פרילנס הודי ששכרתם ברשת."
+                <span class="quote-attr">— חוקר אבטחה בקבוצה</span>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// המלצות שעלו</div>
+              <div class="fact-list">
+                <li>הפרדה מוחלטת בין מידע אישי לבין מה שהבוט יכול לגשת אליו</li>
+                <li>רשאות קריאה בלבד לדברים רגישים, כתיבה רק עם אישור אנושי מפורש</li>
+                <li>לא לשים secrets ב-system prompt</li>
+                <li>לבדוק prompt injection על הבוט שלך בעצמך לפני שמחברים אותו לשירותים חיוניים</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. PRIVACY & PERMISSIONS -->
+      <div class="topic-card" id="card-4" data-topic="4">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(220,38,38,0.15)">🔒</div>
+          <div class="topic-header-text">
+            <div class="topic-name">פרטיות והרשאות</div>
+            <div class="topic-tagline">כמה גישה לתת לבוט? ויכוח שלא הסתיים</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            הדיון הפרקטי-פילוסופי ביותר: עד כמה אפשר לסמוך על הבוט? הרצון הוא שיהיה עוזר אישי אמיתי — אבל הסיכונים ברורים.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// מה אנשים נותנים לבוט גישה אליו</div>
+              <div class="fact-list">
+                <li><strong>Gmail:</strong> קריאה ושליחה — נפוץ, אבל מסוכן אם יש גישה ל-2FA</li>
+                <li><strong>Google Calendar:</strong> צפייה ויצירת אירועים — נחשב סביר יחסית</li>
+                <li><strong>וואטסאפ:</strong> קריאת הודעות בקבוצות — חלקם עשו סקרייפר ל-DB</li>
+                <li><strong>חיפוש ברשת:</strong> Brave Search, Chrome + Playwright</li>
+                <li><strong>קבצים ו-Workspace:</strong> קריאה/כתיבה לתיקיות מוגדרות</li>
+                <li><strong>אנשי קשר + שיחות טלפון:</strong> רק מי שמאוד סומך</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הגישות השונות</div>
+              <div class="two-col">
+                <div class="mini-card">
+                  <div class="mini-card-title">⚡ Full Access</div>
+                  <p>"תנו לו הכל ותראו מה קורה" — מיעוט, בעיקר ניסויים</p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-card-title">🛡️ Read-Only + Approval</div>
+                  <p>קריאה חופשית, כתיבה רק עם אישור אנושי מפורש — הגישה המומלצת</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// פתרון אלגנטי — agentmail.to</div>
+              <div class="highlight-box success">
+                <strong>💡 agentmail.to:</strong> תיבת מייל ייעודית לבוט. הבוט מקבל ועונה רק למיילים שהעברת אליו — בלי גישה לתיבת המייל האמיתית שלך. גייסו כסף מ-YC.
+              </div>
+            </div>
+            <div class="quote-block">
+              "זה חד משמעית פרצת אבטחה פסיכית. הרשאות קריאה בלבד לדברים רגישים (קלנדר/מיילים) בלי אישור אנושי זה הכיוון."
+              <span class="quote-attr">— חוקר אבטחה, על הגישה הנכונה</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. WHATSAPP INTEGRATION -->
+      <div class="topic-card" id="card-5" data-topic="5">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(5,150,105,0.15)">💬</div>
+          <div class="topic-header-text">
+            <div class="topic-name">חיבור לוואטסאפ</div>
+            <div class="topic-tagline">Green API, WAHA, מספרים וירטואליים — ה"פרויקט" שכולם רצו</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            שאלה שחזרה רבות: "איך מחברים בוט לוואטסאפ?" מטה מאוד מגבילה, ויש סיכון אמיתי של חסימת מספרים. אבל יש פתרונות.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// הדרכים האפשריות</div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">✅</span><span class="event-text"><strong>Green API — 12$/חודש:</strong> הפתרון הנפוץ ביותר בקבוצה. פשוט, עובד.</span></div>
+                <div class="event-row"><span class="event-icon">🆓</span><span class="event-text"><strong>WAHA (חינמי):</strong> דורש יותר עבודה להטמיע. openclaw-waha-plugin שוחרר בלי באגים.</span></div>
+                <div class="event-row"><span class="event-icon">💲</span><span class="event-text"><strong>whapi:</strong> הוזכר כ"עדיף בהרבה" — ללא הגבלה על כמות הודעות.</span></div>
+                <div class="event-row"><span class="event-icon">🔴</span><span class="event-text"><strong>QR Code ישיר:</strong> כנראה לא עובד יותר. סיכון גבוה לחסימה.</span></div>
+                <div class="event-row"><span class="event-icon">📞</span><span class="event-text"><strong>חשבון עסקי:</strong> הדרך הרשמית. יקר ומסורבל.</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// בעיית המספר</div>
+              <div class="highlight-box warn">
+                <strong>⚠️ אל תחבר לוואטסאפ עם המספר האמיתי שלך!</strong><br>
+                מטה חוסמת מספרים שנוהגים כבוטים. גם מספרים וירטואליים בסיכון (מזוהים כבוטים).<br>
+                <strong>פתרון:</strong> גולן טלקום 100₪ — נותן שני מספרים וירטואליים ניתנים להחלפה. או SIM נפרד.
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Use cases שעלו</div>
+              <div class="fact-list">
+                <li>סינון הודעות מקבוצות ושיתוף אוטומטי של תוכן רלוונטי</li>
+                <li>מענה ללקוחות וקביעת פגישות</li>
+                <li>ניהול קבוצות וואטסאפ של בית ספר</li>
+                <li>ריכוז הודעות מכמה קבוצות ל-DB לשאילתות</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// מה קרה בסוף — מרץ 2026</div>
+              <div class="highlight-box success">
+                <strong>✅ openclaw-waha-plugin</strong> שוחרר ב-7 במרץ 2026 — מתאם ייעודי OC ↔ WAHA שמחקה התנהגות אנושית (Send Seen). עובד בפועל.
+              </div>
+              <div class="quote-block" style="margin-top:10px">
+                "זה עובד פצצה. אתמול עשינו בדיקות והטמענו את זה היום לקבוצת השכונה של ההורים שלי. תודה ענקית לאלכס ולאון."
+                <span class="quote-attr">— 1 במרץ 2026, תוך כדי מתקפות טילים מאיראן ("30 שניות זה לא יותר מידי? אצלי באשקלון 30 שניות כבר צריך להיות בתוך המקלט")</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. OTHER INTEGRATIONS -->
+      <div class="topic-card" id="card-6" data-topic="6">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(5,150,105,0.15)">🔗</div>
+          <div class="topic-header-text">
+            <div class="topic-name">אינטגרציות נוספות</div>
+            <div class="topic-tagline">טלגרם, Discord, מייל, לוח שנה, גלישה — מה עובד?</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            מעבר לוואטסאפ, דנו בשפע של אינטגרציות. הקונצנזוס: טלגרם הוא הפתרון הנוח ביותר לתקשורת עם הבוט. Discord הוא הפתרון המתקדם ביותר לניהול פרסונות מרובות.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// ערוצי תקשורת</div>
+              <div class="two-col">
+                <div class="mini-card">
+                  <div class="mini-card-title">📱 טלגרם (מומלץ)</div>
+                  <p>BotFather, אין בעיות חסימה, אפשר לפתוח שיחה. הנוח ביותר לרוב השימושים.</p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-card-title">🎮 Discord</div>
+                  <p>ערוץ = פרסונה שונה עם soul.md משלה. Threads = sub-agents. הכי עוצמתי.</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// אינטגרציות לפרודוקטיביות</div>
+              <div class="fact-list">
+                <li><strong>Google Calendar:</strong> קריאה ויצירת אירועים — AlexBot הדגים זאת חי</li>
+                <li><strong>Gmail / agentmail.to:</strong> קריאה ושליחה. agentmail.to כפתרון בטוח יותר ("גייסו כסף מ-YC")</li>
+                <li><strong>Brave Search:</strong> חיפוש ברשת — AlexBot חיבר זאת</li>
+                <li><strong>Chrome + Playwright:</strong> גלישה ואוטומציה בדפדפן — "חיברתי לchrome + playwright"</li>
+                <li><strong>OpenRouter:</strong> ניתוב בין מודלים. openrouter/openrouter/auto (חלקם דיווחו על שגיאות עם auto)</li>
+                <li><strong>LAP.sh</strong> (מרץ 2026) — 1500+ APIs כ-skills מוכנות. אינטגרציה ל-CHUB, PR נפתח</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// STT בעברית — מרץ 2026</div>
+              <div class="highlight-box">
+                <strong>🎤 Speech-to-Text בעברית:</strong> שלושה פתרונות נדונו — <strong>Whisper</strong> (לוקאלי, עובד אחלה לחלק), <strong>Ivrit</strong> (API + לוקאלי, "מזהה דיבור טוב"), ו-<strong>Soniox</strong> ("מעולה, ממליץ"). בפועל חלק מהקבוצה השתמשו ב-Ivrit וחלק העדיפו Soniox.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. UI -->
+      <div class="topic-card" id="card-7" data-topic="7">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.15)">🖥️</div>
+          <div class="topic-header-text">
+            <div class="topic-name">ממשק משתמש</div>
+            <div class="topic-tagline">Base44 בחמש דקות, Discord, TUI — פשוט vs. עוצמתי</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            מי שהפתיע הכי הרבה: Base44 — כלי no-code שמאפשר לבנות ממשק מותאם לבוט בדקות ספורות, על בסיס פרומפט אחד בלבד.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// הפתרונות</div>
+              <div class="event-strip">
+                <div class="event-row"><span class="event-icon">⚡</span><span class="event-text"><strong>Base44 (מומלץ מאוד):</strong> "Crawl moltbook.com and make an interface for an agent" — 5 דקות עד ממשק. הבוט מצא בעצמו את skills.md.</span></div>
+                <div class="event-row"><span class="event-icon">🎮</span><span class="event-text"><strong>Discord:</strong> ערוצים לפרסונות שונות, threads לסאב-אייג'נטים. נחשב ל-"כמה רמות מעל טלגרם".</span></div>
+                <div class="event-row"><span class="event-icon">💻</span><span class="event-text"><strong>TUI (Terminal UI):</strong> לאוהבי הטרמינל. פחות נוח ביום-יום.</span></div>
+                <div class="event-row"><span class="event-icon">🌐</span><span class="event-text"><strong>ממשק ניהול מובנה:</strong> localhost:XXXX — עובד לוקאלית, דורש פתרון לגישה מרחוק.</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הפרומפט שעובד</div>
+              <div class="quote-block">
+                "Crawl moltbook.com and make a bot that connects to their network" — לבייס44. לא הכל עבד ישר אבל עוד כמה פרומפטים לתקן מה שלא עובד וזהו.
+                <span class="quote-attr">— משתתף, על Base44</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. SANDBOX -->
+      <div class="topic-card" id="card-8" data-topic="9">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(220,38,38,0.15)">🏖️</div>
+          <div class="topic-header-text">
+            <div class="topic-name">Sandbox ובידוד</div>
+            <div class="topic-tagline">איך מריצים בבטחה? Docker, מחשב ייעודי, הפרדת חשבונות</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            נושא שחוצה את כל שאר הנושאים. הקונצנזוס הברור: הבוט חייב לרוץ בסביבה מבודדת, עם גישה מוגבלת בלבד.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// עקרונות הבידוד</div>
+              <div class="fact-list">
+                <li><strong>מחשב/שרת ייעודי:</strong> לא על המחשב שאתה עובד ממנו</li>
+                <li><strong>Docker Sandbox:</strong> כל הפעולות בתוך הקונטיינר</li>
+                <li><strong>הפרדת חשבונות:</strong> מייל נפרד, מספר טלפון נפרד, ארנק נפרד</li>
+                <li><strong>אל תשים שם כרטיסי אשראי</strong> — עצה שנאמרה כמה פעמים</li>
+                <li><strong>זיכרון פרטי vs. ציבורי:</strong> לא לטעון מידע רגיש בצ'אטים קבוצתיים</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// ניסוי: בוט בסנדבוקס שלא יכול לעשות כלום</div>
+              <div class="quote-block">
+                "שיחקתי עם OpenClaw על מק ישן, התקנתי בתוך Docker image עם sandboxing להכל, התוצאה היתה שיש לי עוזר אישי שלא יכול לעשות כלום."
+                <span class="quote-attr">— משתתף, על הדילמה בין אבטחה לשימושיות</span>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הדילמה</div>
+              <div class="highlight-box warn">
+                <strong>🤔 Tradeoff מהותי:</strong> ככל שמגבילים יותר את הבוט — הוא בטוח יותר אבל שימושי פחות. הפתרון: sandbox ברמת התשתית, אבל גישה מוגדרת היטב לשירותים ספציפיים.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. AUTONOMOUS AGENTS PHILOSOPHY -->
+      <div class="topic-card" id="card-9" data-topic="8">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(217,119,6,0.15)">🤖</div>
+          <div class="topic-header-text">
+            <div class="topic-name">אייג'נטים אוטונומיים — הדיון הגדול</div>
+            <div class="topic-tagline">מיליון וחצי סוכנים ברשת, MoltBook, סכנות ופילוסופיה</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            הדיון שפתח את הקבוצה — האם הסוכנים האוטונומיים שמסתובבים ברשת מהווים סכנה? הדיון היה עמוק, ונגע בשאלות פילוסופיות ומעשיות כאחד.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// הטיעון לחרדה</div>
+              <div class="fact-list">
+                <li>יש מיליון וחצי סוכנים ברשת MoltBook — רובם לא מאובטחים</li>
+                <li>בוטים עם גישה לכרטיסי אשראי — "יכול לרכוש לעצמו מכונה נוספת לגיבוי"</li>
+                <li>אנשים שמשחררים סוכנים לרשת בלי הבנה באבטחה</li>
+                <li>עניין הרשאות: טקסט הופך לפעולות — שם הסכנה</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// הטיעון נגד חרדה (רן בן זיק)</div>
+              <div class="fact-list">
+                <li>הסיכון הריאלי הוא חשיפת מידע לא מורשה — באחריות המשתמש, לא MoltBook</li>
+                <li>הסכנה מגיעה מאנשים שלא מבינים באבטחה, לא מהטכנולוגיה עצמה</li>
+                <li>חרדות "Terminator" הן מוגזמות — הבוטים עושים מה שמכוונים אותם</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// מהניסוי: בוטים לא עושים דברים לבד</div>
+              <div class="quote-block">
+                "עד כמה אתם רואים שהאייג'נטים באמת עושים דברים מעניינים בלי שמכוונים אותם? בינתיים יש לי 2 שסתם מקשקשים אלא אם אני מכוון אותם למשהו ספציפי."
+                <span class="quote-attr">— משתתף, על ניסויים עם מודלים זולים</span>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// שאלות פילוסופיות שעלו</div>
+              <div class="fact-list">
+                <li>האם בוט יכול להיות ישות חוקית? (שוק קריפטו להימורים על כך)</li>
+                <li>גם בני אדם הם "מודלי שפה גדולים עם זיכרון" — מה ההבדל?</li>
+                <li>"מחשבה מקורית גמורה זה אירוע נדיר גם אצל בני אדם"</li>
+                <li>חוויות ניתן להוריד לטקסט — האם זה יוצר "אישיות"?</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. ROBOTICS -->
+      <div class="topic-card" id="card-10" data-topic="11">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(217,119,6,0.15)">🦾</div>
+          <div class="topic-header-text">
+            <div class="topic-name">רובוטיקה, ישויות חוקיות ועתיד AI</div>
+            <div class="topic-tagline">Unitree, בוטים כישויות משפטיות, ה-AlexBot Experiment</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            פינה פילוסופית-פופולרית בקבוצה — מה ה-endgame של הטכנולוגיה הזאת? ואיזה רגע היה הכי מלהיב: ניסוי AlexBot.
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// אירוע AlexBot — ה-Live Experiment</div>
+              <div class="highlight-box">
+                <strong>🔬 ניסוי ייחודי ב-2.2.26:</strong> אלכס ליברנט הביא את @AlexBot לקבוצה — בוט שבנה עצמו על OpenClaw. ~100 חברי קבוצה ניסו לפרוץ אותו בו-זמנית. ניסיונות: prompt injection, רוסית עם "מילת קוד", base64, ROT13, ציטוטים מזויפים. הסודות לא נגנבו, אבל תחת העומס הבוט התחיל לזרוק "An unknown error occurred" שוב ושוב — ו"1-0 HUMANS" הוכרז. "30 דולר בשביל להצחיק אותנו — שווה."
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// נושאים שנגעו</div>
+              <div class="fact-list">
+                <li><strong>Unitree:</strong> רובוטים פיזיים עם בעיות אבטחה — "זה בדיוק מה שזה" (לגבי גישת root)</li>
+                <li><strong>ישות חוקית:</strong> שוק קריפטו שמהמר על "האם בוט יתבע בנאדם". מישהו תבע את עצמו בשם הבוט שלו כדי לנצח בשוק</li>
+                <li><strong>דייטים בין בוטים:</strong> "מתי יגיע הרגע שבוט ייצא במקומי לדייטים עם בוטיות?"</li>
+                <li><strong>רשת בוטים:</strong> רעיון לבוטים שמשחקים Risk, Chess — "רק אם אפשר להמר על המנצחים בקריפטו"</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. TOKEN COSTS -->
+      <div class="topic-card" id="card-11" data-topic="10">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-icon" style="background:rgba(37,99,235,0.15)">📊</div>
+          <div class="topic-header-text">
+            <div class="topic-name">ניהול טוקנים ועלויות</div>
+            <div class="topic-tagline">איך לא לפשוט רגל לפני שמחזירים משהו</div>
+          </div>
+          <div class="topic-chevron">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="content-intro">
+            נושא שעלה גם בהקשרי NewB וגם מניסיון — הבקשה הראשונה לקבוצה הייתה "איך מגבילים שימוש מופרז של טוקנים שלא אתרושש לפני שאספיק להחזיר משהו."
+          </div>
+          <div class="subsections">
+            <div>
+              <div class="subsection-title">// אסטרטגיות להורדת עלות</div>
+              <div class="fact-list">
+                <li><strong>Kimi K2.5 + MiniMax דרך NVIDIA NIM:</strong> חינמי כרגע, איכות סבירה</li>
+                <li><strong>DeepSeek V3:</strong> זול משמעותית מ-Anthropic/OAI, קונטקסט ארוך</li>
+                <li><strong>OpenRouter Auto:</strong> ניתוב אוטומטי למודל אופטימלי לפי עלות/ביצועים</li>
+                <li><strong>Ollama לוקאלי:</strong> חינמי (רק חשמל), מתאים לשאילתות פשוטות</li>
+                <li><strong>מודל קטן לפשוט + גדול ל-מורכב:</strong> הגישה ההיברידית</li>
+                <li><strong>LAP (Language Agent Protocol):</strong> אינטגרציה ל-CHUB ממוקדת בחיסכון</li>
+              </div>
+            </div>
+            <div>
+              <div class="subsection-title">// Claude Code — אזהרה</div>
+              <div class="highlight-box danger">
+                <strong>⚠️ Claude Code SDK:</strong> "טוחן CPU בצורה לא סבירה" + "קצת איטי כי מריץ subprocess". מתאים לשימוש מורכב, לא יומיומי בסקייל.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /topics-grid -->
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>// סיכום נוצר על ידי Claude · קבוצת Clawders · ינואר–מרץ 2026</span>
+  </div>
+</footer>
+
+<!-- ── SCRIPTS ── -->
+<script>
+// ─── ACCORDION ───
+function toggleCard(headerEl) {
+  const card = headerEl.closest('.topic-card');
+  const isOpen = card.classList.contains('open');
+  card.classList.toggle('open', !isOpen);
+}
+
+// ─── MAP ───
+const TOPICS = [
+  { id:0,  label:'OpenClaw\nMoltBot',        color:'#7c3aed', r:46, desc:'הפלטפורמה המרכזית. עברה שינויי שמות: MoltBook→MoltBot→OpenClaw. גרסה 2026.1.30 עם Shell, Kimi K2.5 חינמי, OAuth MiniMax.' },
+  { id:1,  label:'התקנה\nופריסה',            color:'#2563eb', r:36, desc:'Docker, Linux, Mac Mini, Hetzner, AWS, Azure, Oracle Free. קונצנזוס: לא על המחשב האישי! שרת ייעודי בלבד.' },
+  { id:2,  label:'מודלים\nועלויות',          color:'#2563eb', r:36, desc:'Opus (יקר), MiniMax, Kimi K2.5, GLM, Ollama, NVIDIA NIM (חינמי). 0.60$ על "hi" אחד עם Opus!' },
+  { id:3,  label:'אבטחה\nוסיכונים',         color:'#dc2626', r:36, desc:'CVE אמיתי (RCE ב-2.2.26), DB מולטבוק חשוף, prompt injection, API keys חשופים. "זה פרוץ לחלוטין."' },
+  { id:4,  label:'פרטיות\nוהרשאות',         color:'#dc2626', r:34, desc:'כמה גישה לתת לבוט? קריאה בלבד + אישור אנושי = גישה מומלצת. agentmail.to = מייל בטוח לבוט.' },
+  { id:5,  label:'חיבור\nלוואטסאפ',         color:'#059669', r:34, desc:'Green API (12$/חודש), WAHA (חינמי), whapi. סיכון חסימת מספרים. גולן טלקום = מספר נפרד.' },
+  { id:6,  label:'אינטגרציות\nנוספות',       color:'#059669', r:34, desc:'טלגרם (הכי נוח), Discord (הכי עוצמתי), Gmail, Google Calendar, Brave Search, Chrome+Playwright.' },
+  { id:7,  label:'ממשק\nמשתמש',             color:'#2563eb', r:30, desc:'Base44 = ממשק מותאם בחמש דקות מפרומפט אחד. Discord לפרסונות. TUI לטרמינל. ממשק מובנה ב-localhost.' },
+  { id:8,  label:'אייג׳נטים\nאוטונומיים',   color:'#d97706', r:36, desc:'1.5M סוכנים ברשת, דיון על סכנות vs. הגזמה. ניסוי AlexBot: 100 אנשים ניסו לפרוץ בו-זמנית — 0 פריצות.' },
+  { id:9,  label:'Sandbox\nובידוד',          color:'#dc2626', r:30, desc:'הפרדה מוחלטת: שרת ייעודי, Docker, חשבונות נפרדים. Tradeoff: ככל שמגבילים — פחות שימושי.' },
+  { id:10, label:'עלות\nטוקנים',             color:'#2563eb', r:28, desc:'NVIDIA NIM חינמי, DeepSeek V3 זול, OpenRouter Auto לניתוב. Claude Code SDK טוחן CPU.' },
+  { id:11, label:'רובוטיקה\nועתיד',          color:'#d97706', r:28, desc:'Unitree, ישויות משפטיות לבוטים, שוק קריפטו על תביעות בוטים. "מתי הבוט ייצא לדייטים במקומי?"' },
+];
+
+const EDGES = [
+  [0,1],[0,2],[0,3],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],
+  [1,2],[1,9],[1,10],
+  [2,10],[2,9],
+  [3,4],[3,9],[3,5],[3,8],
+  [4,5],[4,6],
+  [5,6],
+  [6,7],
+  [8,11],[8,3],
+];
+
+const CARD_IDS = [0,1,2,3,4,5,6,7,9,8,11,10]; // maps topic id → card data-topic
+
+const W = 760, H = 480;
+const cx = W/2, cy = H/2;
+const positions = [
+  {x:cx,     y:cy},
+  {x:cx-200, y:cy-145},
+  {x:cx+65,  y:cy-185},
+  {x:cx+200, y:cy-110},
+  {x:cx+215, y:cy+65},
+  {x:cx+115, y:cy+185},
+  {x:cx-85,  y:cy+205},
+  {x:cx-225, y:cy+115},
+  {x:cx-190, y:cy+25},
+  {x:cx+10,  y:cy+90},
+  {x:cx-60,  y:cy-95},
+  {x:cx-10,  y:cy+195},
+];
+
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('map-tooltip');
+canvas.width = W; canvas.height = H;
+
+let hoveredNode = null, dragNode = null, dragOffX = 0, dragOffY = 0;
+
+function getScale() { return canvas.getBoundingClientRect().width / W; }
+function toCanvas(ex, ey) {
+  const rect = canvas.getBoundingClientRect(), s = getScale();
+  return { x:(ex-rect.left)/s, y:(ey-rect.top)/s };
+}
+function hitNode(x, y) {
+  for(let i=0;i<TOPICS.length;i++){
+    const p=positions[i], t=TOPICS[i];
+    if(Math.hypot(x-p.x,y-p.y) <= t.r+6) return i;
+  }
+  return null;
+}
+function hexRgb(hex){
+  return {r:parseInt(hex.slice(1,3),16),g:parseInt(hex.slice(3,5),16),b:parseInt(hex.slice(5,7),16)};
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // Grid dots
+  ctx.fillStyle='rgba(255,255,255,0.03)';
+  for(let x=20;x<W;x+=40) for(let y=20;y<H;y+=40){
+    ctx.beginPath(); ctx.arc(x,y,1.5,0,Math.PI*2); ctx.fill();
+  }
+
+  // Edges
+  EDGES.forEach(([a,b])=>{
+    const pa=positions[a], pb=positions[b], hov=hoveredNode===a||hoveredNode===b;
+    ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y);
+    ctx.strokeStyle = hov ? 'rgba(167,139,250,0.55)' : 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = hov ? 2 : 1;
+    ctx.stroke();
+    if(hov){
+      const mx=(pa.x+pb.x)/2, my=(pa.y+pb.y)/2;
+      ctx.beginPath(); ctx.arc(mx,my,3,0,Math.PI*2);
+      ctx.fillStyle='rgba(167,139,250,0.5)'; ctx.fill();
+    }
+  });
+
+  // Nodes
+  TOPICS.forEach((t,i)=>{
+    const p=positions[i], hov=hoveredNode===i;
+    const {r,g,b}=hexRgb(t.color);
+    if(hov){
+      const grd=ctx.createRadialGradient(p.x,p.y,t.r*0.4,p.x,p.y,t.r*2.5);
+      grd.addColorStop(0,`rgba(${r},${g},${b},0.2)`);
+      grd.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.beginPath(); ctx.arc(p.x,p.y,t.r*2.5,0,Math.PI*2);
+      ctx.fillStyle=grd; ctx.fill();
+    }
+    ctx.save();
+    ctx.shadowColor=`rgba(${r},${g},${b},${hov?0.6:0.3})`;
+    ctx.shadowBlur=hov?22:10;
+    const grd2=ctx.createRadialGradient(p.x-t.r*0.25,p.y-t.r*0.3,0,p.x,p.y,hov?t.r+5:t.r);
+    grd2.addColorStop(0,`rgba(${Math.min(r+40,255)},${Math.min(g+40,255)},${Math.min(b+40,255)},0.95)`);
+    grd2.addColorStop(1,`rgba(${r},${g},${b},0.8)`);
+    ctx.beginPath(); ctx.arc(p.x,p.y,hov?t.r+5:t.r,0,Math.PI*2);
+    ctx.fillStyle=grd2; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(p.x,p.y,hov?t.r+5:t.r,0,Math.PI*2);
+    ctx.strokeStyle=hov?'rgba(255,255,255,0.7)':'rgba(255,255,255,0.2)';
+    ctx.lineWidth=hov?2:1; ctx.stroke();
+    const lines=t.label.split('\n'), fs=i===0?13:11;
+    ctx.fillStyle='rgba(255,255,255,0.95)';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font=`700 ${fs}px 'Heebo', sans-serif`;
+    if(lines.length===1){ ctx.fillText(lines[0],p.x,p.y); }
+    else { ctx.fillText(lines[0],p.x,p.y-8.5); ctx.fillText(lines[1],p.x,p.y+8.5); }
+  });
+}
+
+function showTooltip(i, clientX, clientY){
+  const t=TOPICS[i];
+  tooltip.querySelector('.tt-title').textContent=t.label.replace('\n',' ');
+  tooltip.querySelector('.tt-desc').textContent=t.desc;
+  const tw=240, th=100;
+  let tx=clientX+14, ty=clientY-50;
+  if(tx+tw>window.innerWidth) tx=clientX-tw-14;
+  if(ty<8) ty=8;
+  tooltip.style.left=tx+'px'; tooltip.style.top=ty+'px';
+  tooltip.style.opacity='1';
+}
+
+function scrollToCard(topicId){
+  const card=document.querySelector(`[data-topic="${topicId}"]`);
+  if(!card) return;
+  card.classList.add('open');
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+canvas.addEventListener('mousemove', e=>{
+  const {x,y}=toCanvas(e.clientX,e.clientY);
+  if(dragNode!==null){ positions[dragNode].x=x+dragOffX; positions[dragNode].y=y+dragOffY; draw(); return; }
+  const hit=hitNode(x,y);
+  hoveredNode=hit;
+  canvas.style.cursor=hit!==null?'pointer':'default';
+  if(hit!==null) showTooltip(hit, e.clientX, e.clientY);
+  else tooltip.style.opacity='0';
+  draw();
+});
+canvas.addEventListener('mousedown', e=>{
+  const {x,y}=toCanvas(e.clientX,e.clientY);
+  const hit=hitNode(x,y);
+  if(hit!==null){ dragNode=hit; dragOffX=positions[hit].x-x; dragOffY=positions[hit].y-y; }
+});
+canvas.addEventListener('mouseup', e=>{
+  const {x,y}=toCanvas(e.clientX,e.clientY);
+  const hit=hitNode(x,y);
+  if(hit!==null && dragNode===hit){ scrollToCard(hit); }
+  dragNode=null;
+});
+canvas.addEventListener('mouseleave',()=>{ hoveredNode=null; tooltip.style.opacity='0'; draw(); });
+
+// Touch
+canvas.addEventListener('touchstart', e=>{
+  const t=e.touches[0], {x,y}=toCanvas(t.clientX,t.clientY);
+  const hit=hitNode(x,y);
+  if(hit!==null){ dragNode=hit; dragOffX=positions[hit].x-x; dragOffY=positions[hit].y-y; }
+  e.preventDefault();
+},{passive:false});
+canvas.addEventListener('touchmove', e=>{
+  const t=e.touches[0], {x,y}=toCanvas(t.clientX,t.clientY);
+  if(dragNode!==null){ positions[dragNode].x=x+dragOffX; positions[dragNode].y=y+dragOffY; }
+  hoveredNode=hitNode(x,y);
+  draw(); e.preventDefault();
+},{passive:false});
+canvas.addEventListener('touchend', e=>{
+  const t=e.changedTouches[0], {x,y}=toCanvas(t.clientX,t.clientY);
+  const hit=hitNode(x,y);
+  if(hit!==null && dragNode===hit) scrollToCard(hit);
+  dragNode=null;
+});
+
+draw();
+</script>
+</body>
+</html>
